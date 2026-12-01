@@ -6,6 +6,9 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+### Changed
+- **The EasyPDM logo as the add-on's icon.** The EasyPDM page in FreeCAD's preferences, the workbench and the Addon Manager showed a plain blue "E" left from the macros; they now show the program's logo, the same as the web app's.
+
 ### Added
 - **A model to turn in 3D in EasyPDM.** Next to the STEP and the picture, Upload now sends a light GLB of the same shape, which EasyPDM shows as a model to turn in the item panel. It is tessellated face by face (round faces stay round, edges stay sharp) at a coarseness that follows the model's size. Needs EasyPDM 0.11 or later and, on a server with a list of allowed file types, `.glb` in it; otherwise the upload goes through without the 3D view and the report view says why.
 
