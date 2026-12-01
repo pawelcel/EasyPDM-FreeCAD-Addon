@@ -1291,6 +1291,7 @@ def _upload_step_attachment(doc, item_id):
                 override_filename=os.path.basename(step_path),
                 extra_fields={"role": "step"},
             )
+            _upload_mesh_attachment(combined_shape, item_id, os.path.splitext(step_path)[0] + ".glb")
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
@@ -1301,6 +1302,36 @@ def _upload_step_attachment(doc, item_id):
         _upload_model_image_attachment(doc, item_id)
     except Exception:
         pass
+
+# Set once a server has refused the mesh in this FreeCAD session, so the next uploads stop trying.
+_mesh_refused = False
+
+
+def _upload_mesh_attachment(shape, item_id, glb_path):
+    """The light GLB for EasyPDM's 3D view (role "mesh"), from the same combined shape as the STEP:
+    a model to turn in the browser next to the picture. An extra -- a server older than 0.11
+    refuses the role, and one with a list of allowed file types may not take .glb yet -- so a
+    refusal is reported once in the report view and never fails the upload."""
+    global _mesh_refused
+    if _mesh_refused:
+        return
+    try:
+        from . import glb
+        triangles = glb.write_glb(shape, glb_path)
+        if not triangles:
+            return
+        api_upload_file(
+            f"/items/{item_id}/attachments", glb_path,
+            override_filename=os.path.basename(glb_path),
+            extra_fields={"role": "mesh"},
+        )
+    except Exception as exc:
+        _mesh_refused = True
+        App.Console.PrintWarning(
+            f"EasyPDM: no 3D view -- the mesh was not sent ({exc}). It needs EasyPDM 0.11 or later, "
+            "and .glb among the server's allowed file types if it has a list.\n"
+        )
+
 
 def _upload_model_image_attachment(doc, item_id):
     """Zapisuje widok modelu do PNG i wgrywa jako załącznik z rolą "image" — to JEST podgląd

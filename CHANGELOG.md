@@ -6,6 +6,9 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+### Added
+- **A model to turn in 3D in EasyPDM.** Next to the STEP and the picture, Upload now sends a light GLB of the same shape, which EasyPDM shows as a model to turn in the item panel. It is tessellated face by face (round faces stay round, edges stay sharp) at a coarseness that follows the model's size. Needs EasyPDM 0.11 or later and, on a server with a list of allowed file types, `.glb` in it; otherwise the upload goes through without the 3D view and the report view says why.
+
 ## [0.9.9]
 
 ![An assembly drawing: balloons numbered from the parts list](https://raw.githubusercontent.com/wiki/pawelcel/EasyPDM-FreeCAD-Addon/images/drawing-parts-list.png)
