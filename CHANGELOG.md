@@ -6,11 +6,11 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
-## [26.12]
+## [26.12.1]
 
-The first version numbered by date, like EasyPDM itself from 26.12; it follows 0.9.9.
+The first version numbered by date (year.month.day), like EasyPDM itself from 26.12.1; it follows 0.9.9.
 
-**In short:** Upload also sends a light 3D model, which EasyPDM 26.12 turns in the browser, and the add-on wears the EasyPDM logo.
+**In short:** Upload also sends a light 3D model, which EasyPDM 26.12.1 turns in the browser, and the add-on wears the EasyPDM logo.
 
 Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD.
 
@@ -20,7 +20,7 @@ Update through the Addon Manager, or unpack the zip over the old add-on, and res
 - **The EasyPDM logo as the add-on's icon.** The EasyPDM page in FreeCAD's preferences, the workbench and the Addon Manager showed a plain blue "E" left from the macros; they now show the program's logo, the same as the web app's.
 
 ### Added
-- **A model to turn in 3D in EasyPDM.** Next to the STEP and the picture, Upload now sends a light GLB of the same shape, which EasyPDM shows as a model to turn in the item panel. It is tessellated face by face (round faces stay round, edges stay sharp) at a coarseness that follows the model's size. Needs EasyPDM 26.12 or later and, on a server with a list of allowed file types, `.glb` in it; otherwise the upload goes through without the 3D view and the report view says why.
+- **A model to turn in 3D in EasyPDM.** Next to the STEP and the picture, Upload now sends a light GLB of the same shape, which EasyPDM shows as a model to turn in the item panel. It is tessellated face by face (round faces stay round, edges stay sharp) at a coarseness that follows the model's size. Needs EasyPDM 26.12.1 or later and, on a server with a list of allowed file types, `.glb` in it; otherwise the upload goes through without the 3D view and the report view says why.
 
 ## [0.9.9]
 
