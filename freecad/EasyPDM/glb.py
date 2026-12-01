@@ -1,4 +1,4 @@
-# A light GLB of a shape for EasyPDM's 3D view (attachment role "mesh", EasyPDM 0.11 and later).
+# A light GLB of a shape for EasyPDM's 3D view (attachment role "mesh", EasyPDM 26.12 and later).
 #
 # The browser never reads the STEP: tessellating it there is what made EasyPDM's old preview
 # cost megabytes of OpenCascade per user. FreeCAD has the model open, so it tessellates it here,
