@@ -6,6 +6,12 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+## [26.12.7]
+
+**In short:** sub-assemblies work again with FreeCAD 26.3 — named after their record and counted once in EasyPDM's BOM.
+
+Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD. Then upload assemblies with sub-assemblies again to correct their labels and quantities.
+
 ### Fixed
 - **Sub-assemblies with FreeCAD 26.3.** A sub-assembly inserted with the Assembly workbench kept the label "Assembly" after Upload, and its quantity in EasyPDM's BOM counted one for each of its parts: FreeCAD 26.3 no longer treats a sub-assembly link as a plain link, and mirrors the sub-assembly's parts inside it. Sub-assemblies are named after their record and counted once again; upload the assembly again to correct both.
 
