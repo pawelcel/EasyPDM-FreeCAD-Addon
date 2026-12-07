@@ -807,7 +807,10 @@ def _sh_view_components(view):
     import Part
     found = []
     for src in list(getattr(view, "Source", []) or []) + list(getattr(view, "XSource", []) or []):
-        rec = _sh_record_of(src) if src.isDerivedFrom("App::Link") else None
+        # A sub-assembly inserted with the Assembly workbench is an Assembly::AssemblyLink, which
+        # FreeCAD 26.3 no longer derives from App::Link.
+        is_link = src.isDerivedFrom("App::Link") or src.TypeId == "Assembly::AssemblyLink"
+        rec = _sh_record_of(src) if is_link else None
         if rec is not None and src.Document is not getattr(src.getLinkedObject(True), "Document", None):
             try:
                 found.append((rec, Part.getShape(src, noElementMap=True)))

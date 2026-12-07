@@ -586,6 +586,30 @@ def build_browser_create_url(name, ticket, suggested_item_number=None, document_
 # drzewo złożenia jednym uruchomieniem makra: najpierw wszystkie części/pod-złożenia
 # (liście najpierw), na końcu główny dokument.
 # ============================================================
+def _is_component_link(obj):
+    """True for an object that places another document's object in this one: an App::Link (and
+    anything derived from it), or the native Assembly workbench's Assembly::AssemblyLink -- a
+    sub-assembly inserted into an assembly. Since FreeCAD 26.3 AssemblyLink is no longer derived
+    from App::Link, so checking isDerivedFrom alone skipped every sub-assembly: they dropped out
+    of the tree sent to EasyPDM and kept the label "Assembly" (reported by the user).
+
+    The links FreeCAD creates INSIDE an AssemblyLink, one per component of the sub-assembly, only
+    mirror its contents: they point into the sub-assembly's file too, so counting them made the
+    sub-assembly's quantity one more for each of its parts, and labelling them would give a part
+    the sub-assembly's name. They are not components of this document and are left out."""
+    try:
+        if not (obj.isDerivedFrom("App::Link") or obj.TypeId == "Assembly::AssemblyLink"):
+            return False
+        parent = obj.getParentGeoFeatureGroup()
+        while parent is not None:
+            if parent.TypeId == "Assembly::AssemblyLink":
+                return False
+            parent = parent.getParentGeoFeatureGroup()
+        return True
+    except Exception:
+        return False
+
+
 def _iter_external_link_targets(doc):
     """Zwraca dict {ścieżka_pliku: [freecad_document, łączna_ilość]} dla wszystkich
     App::Link (i pochodnych, np. Assembly::AssemblyLink -- zob. niżej) w `doc` wskazujących
@@ -604,7 +628,7 @@ def _iter_external_link_targets(doc):
     result = {}
     App.Console.PrintMessage(f"EasyPDM: wykrywanie drzewa -- diagnostyka obiektow w '{doc.Name}':\n")
     for obj in doc.Objects:
-        is_link = obj.isDerivedFrom("App::Link")
+        is_link = _is_component_link(obj)
         if not is_link:
             App.Console.PrintMessage(f"  {obj.Name} ({obj.TypeId}): pomijam -- nie jest App::Link\n")
             continue
@@ -873,7 +897,7 @@ def _label_links(doc):
     PDM zostaje bez zmian. Błąd tylko trafia do logu: to wygoda, nie warunek wysyłki."""
     for obj in doc.Objects:
         try:
-            if not obj.isDerivedFrom("App::Link"):
+            if not _is_component_link(obj):
                 continue
             linked = getattr(obj, "LinkedObject", None)
             linked_doc = getattr(linked, "Document", None)
@@ -1097,7 +1121,7 @@ def _refresh_links_to(changed_doc):
         refreshed_any = False
         for obj in other_doc.Objects:
             try:
-                if not obj.isDerivedFrom("App::Link"):
+                if not _is_component_link(obj):
                     continue
                 linked = getattr(obj, "LinkedObject", None)
                 if linked is None or getattr(linked, "Document", None) is not changed_doc:
