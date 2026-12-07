@@ -65,7 +65,9 @@ def write_glb(shape, path):
     for face in shape.Faces:
         try:
             vectors, triangles = face.tessellate(chord)
-        except Exception:
+        # Audited: a face OpenCascade cannot tessellate is left out of the light preview model,
+        # the rest of the shape is still drawn (added nosec B112)
+        except Exception:  # nosec B112
             continue
         if not triangles:
             continue
