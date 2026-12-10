@@ -6,6 +6,12 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+## [26.12.10]
+
+**In short:** a Folder button chooses once where downloaded and uploaded files go, instead of being asked every time.
+
+Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD.
+
 ### Added
 - **A Folder button.** Next to Download, the Folder button picks the folder for downloaded and uploaded files with the system's folder dialog; Upload and Download use it without asking, and ask once only while none is set. It is the same setting as Download folder in Edit → Preferences → EasyPDM.
 
