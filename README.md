@@ -44,6 +44,8 @@ Or unpack `EasyPDM_FreeCad_Addon_vX.zip` from a [release](https://github.com/paw
   renamed to the EasyPDM record name, STEP, PDF and a preview go along, mass and material are
   stored, and the EasyPDM drawing sheet is filled in.
 - **Download** of an item with its whole component tree into one folder, opened in FreeCAD.
+- **Folder**: chooses once the folder downloaded and uploaded files go to; Upload and Download
+  use it without asking each time.
 - **Log in** through the browser (EasyPDM servers from 0.9; "Log in with password…" for older
   ones) and **Log out**.
 - **Document panel** (EasyPDM → Document panel): beside the model tree, the active document's
