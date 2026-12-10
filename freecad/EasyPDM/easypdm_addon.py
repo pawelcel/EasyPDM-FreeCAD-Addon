@@ -471,6 +471,20 @@ def refresh_sheet():
         _notify(_tr("No page uses the EasyPDM sheet."))
 
 
+def choose_folder():
+    """The folder for downloaded and uploaded files, picked with the system's folder dialog --
+    the Folder button. Upload and Download use it without asking each time; they ask once only
+    while none is set. The same setting as Download folder in Edit > Preferences > EasyPDM."""
+    from PySide import QtWidgets as _w
+    common = module("common")
+    current = common.get_download_folder() or os.path.expanduser("~")
+    folder = _w.QFileDialog.getExistingDirectory(Gui.getMainWindow(), _tr("Folder for EasyPDM files"), current)
+    if not folder:
+        return
+    common.set_download_folder(folder)
+    _notify(_tr("Downloaded and uploaded files go to {folder}", folder=folder))
+
+
 def toggle_panel():
     from . import panel
     panel.toggle()
@@ -507,6 +521,7 @@ COMMANDS = [
                                 lambda: module("upload", fresh=True).run(), "Upload", needs_document=True)),
     ("EasyPDM_Download", _Command(N_("Download"), N_("Download an item from EasyPDM with its components"),
                                   lambda: module("download", fresh=True).main(), "Download")),
+    ("EasyPDM_Folder", _Command(N_("Folder"), N_("Choose the folder for downloaded and uploaded files"), choose_folder, "Folder")),
     ("EasyPDM_Panel", _Command(N_("Document panel"), N_("Show the active document's item in EasyPDM"), toggle_panel, "Panel")),
     ("EasyPDM_Lock", _LockCommand()),
     ("EasyPDM_RefreshSheet", _Command(N_("Refresh drawing sheet"), N_("Fill the EasyPDM drawing sheet with the item's current data, without uploading"),
@@ -515,7 +530,7 @@ COMMANDS = [
 ]
 # Where the menus put separators: before these commands.
 _GROUP_STARTS = {"EasyPDM_Panel", "EasyPDM_Account"}
-_TOOLBAR = ["EasyPDM_Upload", "EasyPDM_Download", "EasyPDM_Panel", "EasyPDM_Lock", "EasyPDM_Account"]
+_TOOLBAR = ["EasyPDM_Upload", "EasyPDM_Download", "EasyPDM_Folder", "EasyPDM_Panel", "EasyPDM_Lock", "EasyPDM_Account"]
 
 
 ICON = _icon("EasyPDM")

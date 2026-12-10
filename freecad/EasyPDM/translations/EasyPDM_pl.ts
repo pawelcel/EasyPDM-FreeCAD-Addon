@@ -148,6 +148,14 @@
         <translation>Żadna strona nie używa arkusza EasyPDM.</translation>
     </message>
     <message>
+        <source>Folder for EasyPDM files</source>
+        <translation>Folder na pliki EasyPDM</translation>
+    </message>
+    <message>
+        <source>Downloaded and uploaded files go to {folder}</source>
+        <translation>Pobierane i wysyłane pliki trafiają do {folder}</translation>
+    </message>
+    <message>
         <source>Upload</source>
         <translation>Wyślij (Upload)</translation>
     </message>
@@ -162,6 +170,14 @@
     <message>
         <source>Download an item from EasyPDM with its components</source>
         <translation>Pobierz element z EasyPDM razem z jego składnikami</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Folder</translation>
+    </message>
+    <message>
+        <source>Choose the folder for downloaded and uploaded files</source>
+        <translation>Wybierz folder na pobierane i wysyłane pliki</translation>
     </message>
     <message>
         <source>Document panel</source>
@@ -420,9 +436,9 @@ Wstawić na nią arkusz EasyPDM z tabelką wypełnianą z PDM? Widoki zostają.<
         <translation>Nie udało się sprawdzić, czy komponenty to najnowsze pliki: {error}</translation>
     </message>
     <message>
-        <source>EasyPDM: folder for downloaded and uploaded files (Edit &gt; Preferences &gt; EasyPDM changes it later)</source>
+        <source>EasyPDM: folder for downloaded and uploaded files (the Folder button changes it later)</source>
         <comment>choose_working_folder_caption</comment>
-        <translation>EasyPDM: folder na pobierane i wysyłane pliki (później zmienisz go w Edycja &gt; Preferencje &gt; EasyPDM)</translation>
+        <translation>EasyPDM: folder na pobierane i wysyłane pliki (później zmienisz go przyciskiem Folder)</translation>
     </message>
     <message>
         <source>New revision</source>

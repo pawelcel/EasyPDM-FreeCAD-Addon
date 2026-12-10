@@ -6,6 +6,9 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+### Added
+- **A Folder button.** Next to Download, the Folder button picks the folder for downloaded and uploaded files with the system's folder dialog; Upload and Download use it without asking, and ask once only while none is set. It is the same setting as Download folder in Edit → Preferences → EasyPDM.
+
 ## [26.12.7]
 
 **In short:** sub-assemblies work again with FreeCAD 26.3 — named after their record and counted once in EasyPDM's BOM.

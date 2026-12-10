@@ -148,6 +148,14 @@
         <translation>Keine Seite verwendet das EasyPDM-Blatt.</translation>
     </message>
     <message>
+        <source>Folder for EasyPDM files</source>
+        <translation>Ordner für EasyPDM-Dateien</translation>
+    </message>
+    <message>
+        <source>Downloaded and uploaded files go to {folder}</source>
+        <translation>Heruntergeladene und hochgeladene Dateien kommen nach {folder}</translation>
+    </message>
+    <message>
         <source>Upload</source>
         <translation>Hochladen</translation>
     </message>
@@ -162,6 +170,14 @@
     <message>
         <source>Download an item from EasyPDM with its components</source>
         <translation>Ein Element mit seinen Komponenten aus EasyPDM herunterladen</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Choose the folder for downloaded and uploaded files</source>
+        <translation>Ordner für heruntergeladene und hochgeladene Dateien wählen</translation>
     </message>
     <message>
         <source>Document panel</source>
@@ -420,9 +436,9 @@ Das EasyPDM-Blatt mit aus PDM ausgefülltem Schriftfeld darauf setzen? Die Ansic
         <translation>Konnte nicht prüfen, ob die Komponenten die neuesten Dateien sind: {error}</translation>
     </message>
     <message>
-        <source>EasyPDM: folder for downloaded and uploaded files (Edit &gt; Preferences &gt; EasyPDM changes it later)</source>
+        <source>EasyPDM: folder for downloaded and uploaded files (the Folder button changes it later)</source>
         <comment>choose_working_folder_caption</comment>
-        <translation>EasyPDM: Ordner für heruntergeladene und hochgeladene Dateien (später unter Bearbeiten &gt; Einstellungen &gt; EasyPDM änderbar)</translation>
+        <translation>EasyPDM: Ordner für heruntergeladene und hochgeladene Dateien (später mit der Schaltfläche Ordner änderbar)</translation>
     </message>
     <message>
         <source>New revision</source>

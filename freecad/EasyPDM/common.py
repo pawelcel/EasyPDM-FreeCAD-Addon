@@ -490,7 +490,7 @@ TRANSLATIONS = {
     "outdated_components_intro": "These documents are older than their files in EasyPDM, so the upload would send work built on outdated files. Download the newest ones (EasyPDM → Download), then upload again:",
     "outdated_component_line": "• {label}: yours {mine}, in EasyPDM {theirs}, uploaded by {who} on {when}",
     "structure_check_failed": "Could not check whether the components are the newest files: {error}",
-    "choose_working_folder_caption": "EasyPDM: folder for downloaded and uploaded files (Edit > Preferences > EasyPDM changes it later)",
+    "choose_working_folder_caption": "EasyPDM: folder for downloaded and uploaded files (the Folder button changes it later)",
     "new_revision_title": "New revision",
     "new_revision_body": "This item has the status \"Released\" — files cannot be added to it.\n\nDo you want to create a new revision (the status will change to \"In progress\")?",
     "revision_comment_label": "Revision comment (optional):",
