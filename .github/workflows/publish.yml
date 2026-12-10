@@ -18,10 +18,16 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: The tag is a release the Addon Manager can take
+      - name: Move the release branch to the tag
         run: |
           TAG="${{ github.event.release.tag_name }}"
           git cat-file -e "$TAG^{commit}"
+          # Already there: the branch was set up past this tag (26.12.10, published after the
+          # branch was created) or the release was published again.
+          if git rev-parse -q --verify origin/release >/dev/null && git merge-base --is-ancestor "$TAG^{commit}" origin/release; then
+            echo "release already contains $TAG"
+            exit 0
+          fi
           XML=$(git show "$TAG:package.xml")
           echo "$XML" | grep -q 'type="repository" branch="release"' || {
             echo "::error::package.xml at $TAG does not name the release branch; the Addon Manager would follow another one."
@@ -31,11 +37,4 @@ jobs:
             echo "::error::package.xml at $TAG has another version than the tag."
             exit 1
           }
-      - name: Move the release branch to the tag
-        run: |
-          TAG="${{ github.event.release.tag_name }}"
-          if git rev-parse -q --verify origin/release >/dev/null && git merge-base --is-ancestor "$TAG^{commit}" origin/release; then
-            echo "release already contains $TAG"
-            exit 0
-          fi
           git push origin "$TAG^{commit}:refs/heads/release"
