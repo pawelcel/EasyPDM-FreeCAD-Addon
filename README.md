@@ -102,7 +102,7 @@ The server address and your name are kept in FreeCAD's preferences
 - [How Upload and Download work](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/README.md) ([polski](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/README.pl.md),
   [Deutsch](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/README.de.md)): assemblies, drawings, drawing sheets, limitations
 
-FreeCAD 1.0 or newer. MIT licence.
+FreeCAD 1.1 or newer. MIT licence.
 
 ## Developing
 

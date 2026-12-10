@@ -21,7 +21,7 @@
       <name>EasyPDM</name>
       <classname>EasyPDMWorkbench</classname>
       <subdirectory>./</subdirectory>
-      <freecadmin>1.0.0</freecadmin>
+      <freecadmin>1.1.0</freecadmin>
     </workbench>
   </content>
 </package>

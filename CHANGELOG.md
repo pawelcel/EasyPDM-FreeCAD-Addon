@@ -6,6 +6,9 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+### Changed
+- **FreeCAD 1.1 or newer.** The add-on declares FreeCAD 1.1 as its oldest version, the oldest it has been tested on; the Addon Manager no longer offers it to FreeCAD 1.0.
+
 ## [26.12.10]
 
 **In short:** a Folder button chooses once where downloaded and uploaded files go, instead of being asked every time.
