@@ -1,0 +1,41 @@
+name: Publish to the Addon Manager
+
+# The Addon Manager follows the `release` branch (package.xml's repository url), not `main`,
+# so work between releases never reaches users. Publishing a GitHub release -- by hand, the
+# draft the Release workflow opened -- moves `release` to that release's tag. Only forward:
+# a push that is not a fast-forward is refused, so a published older tag cannot roll users back.
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  release-branch:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: The tag is a release the Addon Manager can take
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          git cat-file -e "$TAG^{commit}"
+          XML=$(git show "$TAG:package.xml")
+          echo "$XML" | grep -q 'type="repository" branch="release"' || {
+            echo "::error::package.xml at $TAG does not name the release branch; the Addon Manager would follow another one."
+            exit 1
+          }
+          [ "$(echo "$XML" | grep -oP '(?<=<version>)[^<]+')" = "${TAG#v}" ] || {
+            echo "::error::package.xml at $TAG has another version than the tag."
+            exit 1
+          }
+      - name: Move the release branch to the tag
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          if git rev-parse -q --verify origin/release >/dev/null && git merge-base --is-ancestor "$TAG^{commit}" origin/release; then
+            echo "release already contains $TAG"
+            exit 0
+          fi
+          git push origin "$TAG^{commit}:refs/heads/release"

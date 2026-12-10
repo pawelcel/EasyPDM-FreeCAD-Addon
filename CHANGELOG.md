@@ -10,7 +10,7 @@ the macros were released with EasyPDM itself; see the
 
 **In short:** a Folder button chooses once where downloaded and uploaded files go, instead of being asked every time.
 
-Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD.
+Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD. From this release the Addon Manager takes the add-on from the `release` branch, which holds published releases only: if you added the repository under Custom repositories with branch `main`, change it to `release`, or you also get work in progress.
 
 ![The Folder button on the EasyPDM toolbar](https://raw.githubusercontent.com/wiki/pawelcel/EasyPDM-FreeCAD-Addon/images/folder-button.png)
 

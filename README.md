@@ -28,10 +28,12 @@ browser" on the item itself and the check for outdated components need an EasyPD
 ## Installing
 
 1. FreeCAD → **Edit → Preferences → Addon Manager** → **Custom repositories**: add
-   `https://github.com/pawelcel/EasyPDM-FreeCAD-Addon` with branch `main`.
+   `https://github.com/pawelcel/EasyPDM-FreeCAD-Addon` with branch `release`.
 2. **Tools → Addon manager**: install **EasyPDM** from the list and restart FreeCAD.
 
-Updates arrive the same way; restart FreeCAD after one. Step by step with screenshots:
+Updates arrive the same way; restart FreeCAD after one. The `release` branch holds the published
+releases only; `main` is where work goes on between them. A custom repository set to `main`
+before 26.12.10 keeps working, but gets that work in progress too: change it to `release`. Step by step with screenshots:
 [Installation](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/wiki/Installation) on the wiki.
 
 Or unpack `EasyPDM_FreeCad_Addon_vX.zip` from a [release](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/releases) into FreeCAD's `Mod` folder (it holds an `EasyPDM` folder) (Linux usually

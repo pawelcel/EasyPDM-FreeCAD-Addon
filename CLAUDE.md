@@ -78,5 +78,9 @@ steps through with `processEvents()` and ends in `os._exit(0)`.
 - A release is a `vX.Y.Z` tag equal to `<version>` in `package.xml` (the workflow refuses
   otherwise); it opens a draft GitHub release with `EasyPDM_FreeCad_Addon_vX.Y.Z.zip`. Publishing
   stays manual. Bump `<version>` and `<date>` with each release.
+- The Addon Manager follows the `release` branch (`package.xml`'s repository url says so); work
+  happens on `main`. Publishing a release runs `publish.yml`, which fast-forwards `release` to its
+  tag. Never push to `release` by hand, and never point the manifest back at `main`: everything
+  that reaches `release` is offered to users as an update.
 - The add-on talks to the EasyPDM server's API; a change that needs a newer server says so in
   the README and the changelog.
