@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/pawelcel/EasyPDM-FreeCAD-Addon/main/docs/images/easypdm-logo.svg" alt="EasyPDM logo" width="110"></p>
+<a href="#installing"><img src="https://raw.githubusercontent.com/pawelcel/EasyPDM-FreeCAD-Addon/main/docs/images/banner.png" alt="EasyPDM for FreeCAD — numbers, revisions, locks and BOMs for your parts and assemblies. Free, open source." width="100%"></a>
 
 # EasyPDM for FreeCAD
 
