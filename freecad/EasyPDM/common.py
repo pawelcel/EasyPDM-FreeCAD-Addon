@@ -154,6 +154,23 @@ def sanitize_filename(name):
     cleaned = re.sub(r'[\\/:*?"<>|]+', "_", name).strip()
     return cleaned or t("unnamed_fallback")
 
+def leaf_name(name):
+    """The last part of a file name the server sends, without any path or control characters,
+    or None when nothing usable is left. Download joins it to the download folder: a name
+    carrying a path ("..\\..\\Desktop\\x.FCStd", "/home/x/y.FCStd") would otherwise be
+    written outside that folder. Current EasyPDM servers strip such paths on upload, but
+    older servers stored names as they came."""
+    leaf = re.split(r"[\\/]", name or "")[-1]
+    leaf = "".join(c for c in leaf if ord(c) >= 32 and ord(c) != 127).strip()
+    return None if leaf in ("", ".", "..") else leaf
+
+
+def inside(folder, path):
+    """Whether path lies in folder (after resolving links and ".."), the last check before
+    writing a downloaded file."""
+    folder = os.path.realpath(folder)
+    return os.path.commonpath([folder, os.path.realpath(path)]) == folder
+
 def revision_label(n):
     """Rewizje jako wielkie litery zamiast cyfr: 1->A, 2->B, ..., 26->Z, 27->AA...
     (jak numeracja kolumn arkusza) — sama liczba w bazie (revisionNumber) się nie zmienia.
@@ -531,6 +548,7 @@ TRANSLATIONS = {
     "log_no_attachments_list": "  {label}: failed to fetch the attachment list ({error}).",
     "log_no_cad_files": "  {label}: no CAD files to download (the item has no attachments).",
     "log_wrong_format": "  {label}: the attachment marked as the CAD file has an unexpected extension \"{ext}\" (expected .FCStd) — skipping it rather than trying to open the wrong file ({fileName}).",
+    "log_unsafe_name": "  {label}: the server gave the file a name with a folder in it ({fileName}) — not downloading it, so nothing is written outside the download folder.",
     "log_already_present": "  {label}: already in the folder (current revision), skipping.",
     "log_relinked": "  {file}: links repointed to the files in this folder ({count}).",
     "log_relink_failed": "  {file}: could not repoint the links ({error}) — open and fix by hand.",

@@ -683,6 +683,11 @@ Diese Verknüpfungen aus dem PDM entfernen? (Die Elemente selbst werden NICHT ge
         <translation>  {label}: der als CAD-Datei markierte Anhang hat eine unerwartete Erweiterung "{ext}" (erwartet .FCStd) — wird übersprungen, statt die falsche Datei zu öffnen ({fileName}).</translation>
     </message>
     <message>
+        <source>  {label}: the server gave the file a name with a folder in it ({fileName}) — not downloading it, so nothing is written outside the download folder.</source>
+        <comment>log_unsafe_name</comment>
+        <translation>  {label}: Der Server hat der Datei einen Namen mit Ordner gegeben ({fileName}) — wird nicht heruntergeladen, damit nichts außerhalb des Download-Ordners gespeichert wird.</translation>
+    </message>
+    <message>
         <source>  {label}: already in the folder (current revision), skipping.</source>
         <comment>log_already_present</comment>
         <translation>  {label}: bereits im Ordner vorhanden (aktuelle Revision), wird übersprungen.</translation>

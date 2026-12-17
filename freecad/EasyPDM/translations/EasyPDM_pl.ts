@@ -683,6 +683,11 @@ Usunąć te powiązania z PDM? (Same elementy NIE zostaną skasowane, tylko ich 
         <translation>  {label}: załącznik oznaczony jako plik CAD ma nieoczekiwane rozszerzenie "{ext}" (oczekiwano .FCStd) — pomijam, żeby nie próbować otworzyć niewłaściwego pliku ({fileName}).</translation>
     </message>
     <message>
+        <source>  {label}: the server gave the file a name with a folder in it ({fileName}) — not downloading it, so nothing is written outside the download folder.</source>
+        <comment>log_unsafe_name</comment>
+        <translation>  {label}: serwer nadał plikowi nazwę z folderem ({fileName}) — pomijam pobieranie, żeby nic nie zostało zapisane poza folderem pobierania.</translation>
+    </message>
+    <message>
         <source>  {label}: already in the folder (current revision), skipping.</source>
         <comment>log_already_present</comment>
         <translation>  {label}: już jest w folderze (aktualna rewizja), pomijam.</translation>

@@ -97,6 +97,8 @@ from .common import (  # noqa: F401
     api_post_json,
     ensure_logged_in,
     get_base_url,
+    inside,
+    leaf_name,
     open_in_browser,
     revision_label,
     sanitize_filename,
@@ -313,7 +315,13 @@ def _download_item_inner(item, target_dir, log):
         log(t("log_wrong_format", label=label, ext=current_ext, fileName=current["fileName"]))
         return None
 
-    target_path = os.path.join(target_dir, current["fileName"])
+    # The name comes from the server: only its last part is used, and the result must stay in
+    # the download folder (a name with a path would otherwise be written elsewhere).
+    safe_name = leaf_name(current["fileName"])
+    target_path = os.path.join(target_dir, safe_name) if safe_name else None
+    if target_path is None or not inside(target_dir, target_path):
+        log(t("log_unsafe_name", label=label, fileName=current["fileName"]))
+        return None
 
     if os.path.exists(target_path):
         try:

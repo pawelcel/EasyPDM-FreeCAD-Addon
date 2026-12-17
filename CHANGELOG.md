@@ -6,6 +6,9 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+### Security
+- **Downloads stay in the download folder.** Download joined the file name the server sent to the download folder as it came; a name with a path in it (`..\..\Desktop\x.FCStd`, or an absolute one), stored by an older EasyPDM server, would have been written outside that folder. Only the name's last part is used now, and the result must lie inside the folder. Checked in FreeCAD 26.3 with such names: every file landed in the download folder.
+
 ### Changed
 - **FreeCAD 1.1 or newer.** The add-on declares FreeCAD 1.1 as its oldest version, the oldest it has been tested on; the Addon Manager no longer offers it to FreeCAD 1.0.
 
