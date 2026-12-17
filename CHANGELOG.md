@@ -6,6 +6,12 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+## [26.12.17]
+
+**In short:** downloads can no longer be written outside the download folder; FreeCAD 1.1 is now the oldest supported version.
+
+Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD. Update the EasyPDM server to 26.12.17 too.
+
 ### Security
 - **Downloads stay in the download folder.** Download joined the file name the server sent to the download folder as it came; a name with a path in it (`..\..\Desktop\x.FCStd`, or an absolute one), stored by an older EasyPDM server, would have been written outside that folder. Only the name's last part is used now, and the result must lie inside the folder. Checked in FreeCAD 26.3 with such names: every file landed in the download folder.
 
