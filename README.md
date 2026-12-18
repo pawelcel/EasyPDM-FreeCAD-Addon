@@ -101,8 +101,8 @@ The server address and your name are kept in FreeCAD's preferences
 - **[The wiki](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/wiki)**: installing, signing in, the
   document panel, Upload and Download, with screenshots of where everything is.
 - [CAD Integrations](https://github.com/pawelcel/EasyPDM/wiki/CAD-Integrations) on the EasyPDM wiki
-- [How Upload and Download work](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/README.md) ([polski](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/README.pl.md),
-  [Deutsch](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/README.de.md)): assemblies, drawings, drawing sheets, limitations
+- [Documentation](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/README.md) ([polski](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/README.pl.md), [Deutsch](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/README.de.md)): the wiki pages, the drawing sheet and custom templates
+- [How Upload and Download work inside](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/DEVELOPMENT.md), for whoever changes them
 
 FreeCAD 1.1 or newer. MIT licence.
 
