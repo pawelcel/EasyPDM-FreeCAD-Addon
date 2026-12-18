@@ -6,6 +6,20 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+## [26.12.18]
+
+**In short:** FreeCAD stays responsive while EasyPDM talks to the server, and Preferences no longer asks a keychain to unlock — changes from the Addon Index review.
+
+Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD. Works with any EasyPDM server the add-on worked with before.
+
+### Changed
+- **FreeCAD keeps drawing while the server answers.** Every request to EasyPDM now runs on a thread of its own, so a slow server or a large download no longer leaves FreeCAD frozen or "not responding": the window keeps painting and shows a busy cursor. Clicks and keys wait until the answer is back, so a second command cannot start in the middle of the first.
+- **No built-in server address.** The add-on no longer assumes a server at `http://localhost:5000`; the first sign-in asks for the address, with an `https://` example. An address typed without `http://` or `https://` still gets `http://`, as the EasyPDM installer serves plain HTTP on the local network. A server already set is kept.
+- **The maintainer's contact address** in the add-on's manifest is a real one instead of GitHub's no-reply address.
+
+### Fixed
+- **Preferences without a keychain prompt.** Opening Edit → Preferences, and opening an EasyPDM menu, read the login from the system's secret storage just to say who is signed in, so a keychain manager (KWallet, GNOME Keyring, macOS Keychain) asked to be unlocked every time. Both now use what the session already knows, as the account button does; the secret storage is read only when a command really needs the login.
+
 ## [26.12.17]
 
 **In short:** downloads can no longer be written outside the download folder; FreeCAD 1.1 is now the oldest supported version.

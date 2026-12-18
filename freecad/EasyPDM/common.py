@@ -26,7 +26,9 @@ from .i18n import translate
 
 PARAM_GROUP = "User parameter:BaseApp/EasyPDM"
 
-DEFAULT_BASE_URL = "http://localhost:5000/api"
+# No built-in server: the first sign-in asks for the address (FreeCAD/Addons#247 -- a default
+# could only be a guess, and a plain-http one at that).
+DEFAULT_BASE_URL = ""
 
 SESSION_COOKIE_NAME = "pdm_session"
 
@@ -330,6 +332,7 @@ class LoginDialog(QtWidgets.QDialog):
         layout.addLayout(form)
 
         self.server_edit = QtWidgets.QLineEdit(get_base_url())
+        self.server_edit.setPlaceholderText("https://pdm.example.com/api")
         form.addRow(t("api_address_label"), self.server_edit)
 
         self.username_edit = QtWidgets.QLineEdit()

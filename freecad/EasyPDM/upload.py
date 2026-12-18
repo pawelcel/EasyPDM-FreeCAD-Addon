@@ -157,7 +157,7 @@ Ograniczenia (świadomie poza zakresem pierwszej wersji):
       zmieni, te zmiany NIE trafią automatycznie do PDM (trzeba by je wysłać z powrotem,
       tworząc kolejną rewizję).
     - Adres API zapisywany jest w preferencjach FreeCAD (User parameter:BaseApp/EasyPDM),
-      domyślnie http://localhost:5000/api.
+      bez wartości domyślnej: pierwsze logowanie pyta o adres serwera.
 """
 
 import json

@@ -54,7 +54,7 @@ def _params():
 
 
 def _base_url():
-    return _params().GetString("ApiBaseUrl", "http://localhost:5000/api").rstrip("/")
+    return _params().GetString("ApiBaseUrl", "").rstrip("/")  # none until the first sign-in
 
 
 def _server_url():
@@ -166,6 +166,7 @@ class DeviceLoginDialog(QtWidgets.QDialog):
         layout = QtWidgets.QVBoxLayout(self)
         layout.addWidget(QtWidgets.QLabel(_tr("EasyPDM server address:")))
         self.server = QtWidgets.QLineEdit(_server_url())
+        self.server.setPlaceholderText("https://pdm.example.com")
         layout.addWidget(self.server)
         self.info = QtWidgets.QLabel(
             _tr("EasyPDM opens in the browser. Check that it shows the same code as here and click Allow."))
@@ -227,6 +228,9 @@ class DeviceLoginDialog(QtWidgets.QDialog):
         self.timer.start(2000)
 
     def poll(self):
+        # The timer keeps ticking while a request waits for the server (net.py): one poll at a time.
+        if net.busy():
+            return
         self.ticks += 1
         if self.ticks > 300:
             self.timer.stop()
@@ -572,7 +576,10 @@ def _global_menu_action(bar):
 # the workbench changes, so it is put back after every switch, at the end of the bar, before Help
 # when there is one. In the EasyPDM workbench its own menu is there already.
 def status_text():
-    if not _token():
+    # What the session knows, not the secret storage: this runs each time an EasyPDM menu opens
+    # and each time Edit > Preferences opens, and reading the token there made a keychain
+    # manager ask to be unlocked every time (FreeCAD/Addons#247). See _looks_signed_in.
+    if not _looks_signed_in():
         return _tr("Not signed in")
     return _tr("Signed in: {name} ({server})", name=_signed_in_as() or "?", server=_server_url())
 

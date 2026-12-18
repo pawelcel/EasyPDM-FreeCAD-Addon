@@ -19,7 +19,7 @@ class EasyPDMPreferencePage:
         layout = QtWidgets.QFormLayout(self.form)
 
         self.server = QtWidgets.QLineEdit()
-        self.server.setPlaceholderText("http://192.168.1.10:5000")
+        self.server.setPlaceholderText("https://pdm.example.com")
         layout.addRow(_tr("Server address") + ":", self.server)
 
         folder_row = QtWidgets.QHBoxLayout()
@@ -53,7 +53,9 @@ class EasyPDMPreferencePage:
     def _show_account(self):
         self.login.setText(secure_store.backend_name())
         self.signed_in.setText(ea.status_text())
-        self.logout.setEnabled(bool(ea._token()))
+        # Without reading the secret storage (see ea.status_text): opening Preferences must not
+        # make a keychain manager ask to be unlocked.
+        self.logout.setEnabled(ea._looks_signed_in())
 
     def _log_out(self):
         ea.log_out()

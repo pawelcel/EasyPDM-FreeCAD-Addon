@@ -11,6 +11,7 @@ import FreeCADGui as Gui
 
 from . import easypdm_addon as ea
 from .easypdm_addon import QtCore, QtGui, QtWidgets, _tr
+from . import net
 from . import structure
 from .i18n import N_
 
@@ -84,6 +85,9 @@ class _Panel(QtWidgets.QDockWidget):
         return (doc.Name, doc.Label) if doc is not None else None
 
     def _follow_active_document(self):
+        # Not in the middle of another request (an upload, say): the next tick catches up.
+        if net.busy():
+            return
         if self.isVisible() and self._key() != self._shown_for:
             self.refresh()
 
