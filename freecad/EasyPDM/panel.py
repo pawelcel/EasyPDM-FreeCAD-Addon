@@ -48,6 +48,7 @@ class _Panel(QtWidgets.QDockWidget):
             (N_("Lock for editing"), None, "Lock"),
             (N_("Upload"), "EasyPDM_Upload", "Upload"),
             (N_("Refresh drawing sheet"), "EasyPDM_RefreshSheet", "RefreshSheet"),
+            (N_("Report a problem"), "EasyPDM_Report", "Report"),
         ]):
             b = QtWidgets.QPushButton(QtGui.QIcon(ea._icon(icon)), _tr(key))
             buttons.addWidget(b, i // 2, i % 2)
@@ -105,7 +106,7 @@ class _Panel(QtWidgets.QDockWidget):
             for value in self.fields.values():
                 value.setText("–")
         self.message.setText(message)
-        for key in ("Open in browser", "Refresh drawing sheet"):
+        for key in ("Open in browser", "Refresh drawing sheet", "Report a problem"):
             self.buttons[key].setEnabled(item is not None)
         self._show_lock(item)
 

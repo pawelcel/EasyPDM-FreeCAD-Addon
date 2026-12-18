@@ -475,6 +475,14 @@ def refresh_sheet():
         _notify(_tr("No page uses the EasyPDM sheet."))
 
 
+def report_problem():
+    """Opens the active document's item in the browser with EasyPDM's "Report a problem" form on
+    it: the form is the server's, so it takes photos and files and looks the same from every
+    CAD program. A server without it (before the release after 26.12.17) shows just the item."""
+    item = require_item(App.ActiveDocument)
+    webbrowser.open("%s/?item=%s&report=1" % (_server_url(), item["id"]))
+
+
 def choose_folder():
     """The folder for downloaded and uploaded files, picked with the system's folder dialog --
     the Folder button. Upload and Download use it without asking each time; they ask once only
@@ -528,13 +536,15 @@ COMMANDS = [
     ("EasyPDM_Folder", _Command(N_("Folder"), N_("Choose the folder for downloaded and uploaded files"), choose_folder, "Folder")),
     ("EasyPDM_Panel", _Command(N_("Document panel"), N_("Show the active document's item in EasyPDM"), toggle_panel, "Panel")),
     ("EasyPDM_Lock", _LockCommand()),
+    ("EasyPDM_Report", _Command(N_("Report a problem"), N_("Report a problem with the active document's item, in the browser"),
+                                report_problem, "Report", needs_document=True)),
     ("EasyPDM_RefreshSheet", _Command(N_("Refresh drawing sheet"), N_("Fill the EasyPDM drawing sheet with the item's current data, without uploading"),
                                       refresh_sheet, "RefreshSheet", needs_document=True)),
     ("EasyPDM_Account", _AccountCommand()),
 ]
 # Where the menus put separators: before these commands.
 _GROUP_STARTS = {"EasyPDM_Panel", "EasyPDM_Account"}
-_TOOLBAR = ["EasyPDM_Upload", "EasyPDM_Download", "EasyPDM_Folder", "EasyPDM_Panel", "EasyPDM_Lock", "EasyPDM_Account"]
+_TOOLBAR = ["EasyPDM_Upload", "EasyPDM_Download", "EasyPDM_Folder", "EasyPDM_Panel", "EasyPDM_Lock", "EasyPDM_Report", "EasyPDM_Account"]
 
 
 ICON = _icon("EasyPDM")

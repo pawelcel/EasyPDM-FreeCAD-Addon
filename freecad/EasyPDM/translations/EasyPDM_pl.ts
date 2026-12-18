@@ -188,6 +188,14 @@
         <translation>Pokaż element aktywnego dokumentu w EasyPDM</translation>
     </message>
     <message>
+        <source>Report a problem</source>
+        <translation>Zgłoś problem</translation>
+    </message>
+    <message>
+        <source>Report a problem with the active document's item, in the browser</source>
+        <translation>Zgłoś problem z elementem aktywnego dokumentu, w przeglądarce</translation>
+    </message>
+    <message>
         <source>Refresh drawing sheet</source>
         <translation>Odśwież arkusz rysunku</translation>
     </message>

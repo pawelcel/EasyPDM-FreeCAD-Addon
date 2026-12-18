@@ -6,6 +6,9 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+### Added
+- **Report a problem.** A new button, in the toolbar, the EasyPDM menu and the document panel, opens the active document's item in the browser with EasyPDM's report form on it: say what is wrong, add a photo or a file. Needs the EasyPDM release after 26.12.17; an older server shows just the item.
+
 ## [26.12.18]
 
 **In short:** FreeCAD stays responsive while EasyPDM talks to the server, and Preferences no longer asks a keychain to unlock — changes from the Addon Index review.

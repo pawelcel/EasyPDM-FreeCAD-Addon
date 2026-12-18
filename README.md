@@ -33,6 +33,7 @@ Details: [Installation](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/wiki/I
 | **Download** | An item with its whole component tree, opened in FreeCAD |
 | **Folder** | Chooses once where downloaded and uploaded files go |
 | **Lock** | Locks the item you are changing, or releases your lock |
+| **Report a problem** | Opens the active document's item in the browser with EasyPDM's report form on it |
 | **Log in / Log out** | Approved in the browser; FreeCAD never sees your password — [Signing in](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/wiki/Signing-in) |
 | **Document panel** | The open document's item, and which components are outdated; Upload refuses work built on outdated files — [Document panel](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/wiki/Document-panel) |
 | **Drawing sheet** | A3, A2 and A1 with a title block, processes, revisions and a parts list filled in from EasyPDM — [documentation](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/blob/main/docs/README.md#drawing-sheet-with-the-title-block) |
