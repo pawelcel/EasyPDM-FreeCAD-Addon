@@ -4,6 +4,20 @@ How Upload and Download work inside, their limitations and what was verified: no
 changes them. How to *use* the add-on is on [the wiki](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/wiki);
 conventions for changes are in [`CLAUDE.md`](../CLAUDE.md).
 
+## Working on the add-on
+
+- The add-on is FreeCAD's namespaced layout: everything in `freecad/EasyPDM/`, imported by
+  FreeCAD as `freecad.EasyPDM.init_gui`. To try a change, link or copy this repository into
+  FreeCAD's `Mod` folder as `EasyPDM`.
+- Translations are Qt `.ts`/`.qm` files in `freecad/EasyPDM/translations/`, kept in step with
+  the code by `tools/update_translations.py`; `--add fr` starts a new language.
+- The drawing sheets come from `tools/build_templates.py` (see its docstring); never edit the
+  SVG templates or `freecad/EasyPDM/sheet.py` by hand.
+- A release is a `vX.Y.Z` tag matching `<version>` in `package.xml`; the workflow makes a draft
+  GitHub release with the zip. See [CLAUDE.md](../CLAUDE.md) for the conventions.
+
+## Upload and Download
+
 The add-on's two commands, one for uploading, one for downloading/opening. Until 0.9 they were
 the macros EasyPDMUpload.FCMacro and EasyPDMDownload.FCMacro, so where this page says "the macro"
 it means the command:
