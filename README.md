@@ -69,6 +69,8 @@ Or unpack `EasyPDM_FreeCad_Addon_vX.zip` from a [release](https://github.com/paw
   too long for a title block field is set smaller until it fits.
 
   ![An assembly drawing with balloons numbered from the parts list](https://raw.githubusercontent.com/wiki/pawelcel/EasyPDM-FreeCAD-Addon/images/drawing-parts-list.png)
+- **FreeCAD keeps responding while the server answers**: requests run in the background, with a
+  busy cursor, so a slow server or a large download does not freeze the window.
 - **Who is signed in, and to which server**, at the top of the EasyPDM menu.
 - **Edit → Preferences → EasyPDM**: server address, download folder, the menu in every
   workbench, where the login is kept, and Log out.
