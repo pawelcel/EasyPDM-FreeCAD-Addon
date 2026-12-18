@@ -6,8 +6,14 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+## [26.12.18.1]
+
+**In short:** a Report a problem button for the open document.
+
+Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD. Update the EasyPDM server to 26.12.18 first.
+
 ### Added
-- **Report a problem.** A new button, in the toolbar, the EasyPDM menu and the document panel, opens the active document's item in the browser with EasyPDM's report form on it: say what is wrong, add a photo or a file. Needs the EasyPDM release after 26.12.17; an older server shows just the item.
+- **Report a problem.** A new button, in the toolbar, the EasyPDM menu and the document panel, opens the active document's item in the browser with EasyPDM's report form on it: say what is wrong, add a photo or a file. Needs EasyPDM 26.12.18; an older server shows just the item.
 
 ## [26.12.18]
 
