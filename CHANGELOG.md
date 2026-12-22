@@ -6,6 +6,10 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+### Fixed
+- **Download keeps your changes.** A file in the download folder was judged by its size alone: changed and of another size, it was overwritten without a word; changed and of the same size, it passed for current. Download now compares the content. A file you have not touched is replaced by a newer one; for one that differs you are asked once per download, and even when you agree your file is kept beside it as `… (mine date time).FCStd`.
+- **An interrupted STEP upload keeps the previous STEP.** The old STEP, picture and 3D view were deleted before the new STEP was sent, so a lost connection left the item without them. They are now deleted only once the new STEP is on the server.
+
 ## [26.12.18.1]
 
 **In short:** a Report a problem button for the open document.

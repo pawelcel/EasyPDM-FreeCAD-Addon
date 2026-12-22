@@ -1225,7 +1225,7 @@ def _upload_step_attachment(doc, item_id):
     """Eksportuje widoczną geometrię `doc` do STEP i wgrywa jako załącznik z rolą "step" —
     zasila stały podgląd 3D w panelu elementu w aplikacji webowej (box 2D/3D nad
     Właściwościami, zob. ItemPreviewBox/RoleSlot). Zastępuje POPRZEDNI załącznik z tą rolą
-    (usuwa go przed wysyłką nowego) — ta sama zasada "jeden plik na rolę" co przy ręcznym
+    (usuwa go dopiero, gdy nowy jest już na serwerze) — ta sama zasada "jeden plik na rolę" co przy ręcznym
     wgrywaniu przez slot STEP na stronie, więc podgląd zawsze pokazuje aktualną rewizję, nie
     starą.
 
@@ -1303,18 +1303,21 @@ def _upload_step_attachment(doc, item_id):
                 existing = api_get(f"/items/{item_id}/attachments") or []
             except Exception:
                 existing = []
-            for att in existing:
-                if att.get("role") == "step":
-                    try:
-                        api_delete(f"/attachments/{att['id']}")
-                    except Exception:
-                        pass
 
             api_upload_file(
                 f"/items/{item_id}/attachments", step_path,
                 override_filename=os.path.basename(step_path),
                 extra_fields={"role": "step"},
             )
+            # Only once the new STEP is there: an upload cut short leaves the previous one. The
+            # server has replaced the STEP itself by now (its id answers 404); the picture and the
+            # 3D view of the previous model go here, in case their new ones fail.
+            for att in existing:
+                if att.get("role") in ("step", "image", "mesh"):
+                    try:
+                        api_delete(f"/attachments/{att['id']}")
+                    except Exception as e:
+                        App.Console.PrintLog("EasyPDM: previous %s not deleted: %s\n" % (att.get("role"), e))
             _upload_mesh_attachment(combined_shape, item_id, os.path.splitext(step_path)[0] + ".glb")
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)

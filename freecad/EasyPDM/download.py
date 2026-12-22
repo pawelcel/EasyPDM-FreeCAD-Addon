@@ -33,8 +33,9 @@ Co robi:
        FreeCAD rozwiązuje te odnośniki dopiero przy otwieraniu dokumentu, więc pliki
        składników muszą już leżeć na dysku PRZED otwarciem pliku głównego.
     3. Dla każdego pliku: jeśli w folderze docelowym jest już plik o DOKŁADNIE tej samej
-       nazwie (czyli tej samej rewizji) i tym samym rozmiarze co na serwerze — pomija
-       (nie pobiera drugi raz).
+       nazwie (czyli tej samej rewizji) i tej samej treści co na serwerze — pomija. Plik,
+       którego nikt nie ruszał od pobrania, podmienia na nowszy; plik zmieniony lokalnie
+       tylko za zgodą, zachowując go obok pod inną nazwą (zob. _keep_local_work).
     4. Jeśli w folderze jest już plik tego samego elementu, ale w INNEJ (starszej) rewizji,
        a na serwerze jest nowsza — pyta, czy pobrać nowszą, zamiast cicho nadpisywać albo
        cicho zostawiać nieaktualny plik.
@@ -72,12 +73,15 @@ Ograniczenia (świadomie poza zakresem pierwszej wersji):
       (rozpoznawany po ID elementu), tak samo jak w upload.py.
 """
 
+import hashlib
+import io
 import json
 import os
 import re
 import shutil
 import sys
 import tempfile
+import time
 import zipfile
 import uuid
 import webbrowser
@@ -268,6 +272,109 @@ def _local_revision_files(target_dir, item_number, name):
         pass
     return result
 
+# ---- what the last download left in the folder
+#
+# The size of a file says nothing about whose version it is: a change that keeps the size passed for
+# "current", and one that did not was overwritten without a word. So each downloaded file is
+# remembered with its hash and the attachment it came from.
+
+_XLINK_FILE = re.compile(rb'(<XLink\b[^>]*?\bfile=")([^"]+)(")')
+
+# The answer to "replace the files changed here?", asked once in a run (this module is reloaded
+# before each).
+_REPLACE = {"answer": None}
+
+
+def _known_path():
+    return os.path.join(App.getUserAppDataDir(), "EasyPDM-downloads.json")
+
+
+def _known_files():
+    try:
+        with open(_known_path(), encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _file_hash(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _untouched(path):
+    """The attachment id `path` was downloaded from, if the file is still as the download left it;
+    else None. A file nothing is known about counts as touched."""
+    known = _known_files().get(os.path.abspath(path))
+    try:
+        if isinstance(known, dict) and known.get("hash") == _file_hash(path):
+            return known.get("attachment")
+    except OSError:
+        pass
+    return None
+
+
+def _remember(path, attachment_id):
+    """Failing to remember only means a question at the next download, so it never fails this one."""
+    try:
+        known = _known_files()
+        known[os.path.abspath(path)] = {"hash": _file_hash(path), "attachment": str(attachment_id)}
+        tmp = _known_path() + ".new"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(known, f, indent=1)
+        os.replace(tmp, _known_path())
+    except OSError as e:
+        App.Console.PrintWarning("EasyPDM: could not remember the downloaded file: %s\n" % e)
+
+
+def _same_design(path, content):
+    """Whether the file at `path` is the server's `content`, apart from the folders in its links,
+    which the download itself takes out (see _flatten_xlinks)."""
+    def parts(source):
+        with zipfile.ZipFile(source) as zf:
+            return {
+                i.filename: _XLINK_FILE.sub(
+                    lambda m: m.group(1) + m.group(2).replace(b"\\", b"/").rsplit(b"/", 1)[-1] + m.group(3),
+                    zf.read(i.filename))
+                for i in zf.infolist()
+            }
+    try:
+        with open(path, "rb") as f:
+            local = f.read()
+        return local == content or parts(io.BytesIO(local)) == parts(io.BytesIO(content))
+    except (OSError, zipfile.BadZipFile):
+        return False
+
+
+def _keep_local_work(path, log):
+    """Asks whether a file changed here may make way for the server's, and moves it aside when it
+    may. False: leave it where it is."""
+    if _REPLACE["answer"] is None:
+        _REPLACE["answer"] = QtWidgets.QMessageBox.question(
+            None,
+            t("local_changes_title"),
+            t("local_changes_body", file=os.path.basename(path)),
+            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+            QtWidgets.QMessageBox.No,
+        ) == QtWidgets.QMessageBox.Yes
+    if not _REPLACE["answer"]:
+        log(t("log_local_kept", file=os.path.basename(path)))
+        return False
+    stem, ext = os.path.splitext(path)
+    mine = "%s (%s %s)%s" % (stem, t("mine"), time.strftime("%Y-%m-%d %H.%M.%S"), ext)
+    try:
+        os.rename(path, mine)
+    except OSError as e:
+        log(t("log_local_in_use", file=os.path.basename(path), error=e))
+        return False
+    log(t("log_local_moved", file=os.path.basename(mine)))
+    return True
+
+
 def _download_item(item, target_dir, log, downloaded=None):
     """Cienka nakładka na właściwe pobieranie, pilnująca wyłącznie listy postępu.
 
@@ -323,21 +430,18 @@ def _download_item_inner(item, target_dir, log):
         log(t("log_unsafe_name", label=label, fileName=current["fileName"]))
         return None
 
-    if os.path.exists(target_path):
-        try:
-            same_size = os.path.getsize(target_path) == current.get("fileSize")
-        except OSError:
-            same_size = False
-        if same_size:
-            log(t("log_already_present", label=label))
-            return target_path
+    local = os.path.exists(target_path)
+    came_from = _untouched(target_path) if local else None
+    if came_from is not None and came_from == str(current["id"]):
+        log(t("log_already_present", label=label))
+        return target_path
 
     older = [
         (rev, path)
         for rev, path in _local_revision_files(target_dir, number, name)
         if path != target_path
     ]
-    if older:
+    if older and not local:
         rev_list = ", ".join(sorted({rev for rev, _ in older}))
         wanted = (item.get("revisionLabel") or revision_label(item["revisionNumber"])) if item.get("revisionNumber") else "?"
         answer = QtWidgets.QMessageBox.question(
@@ -358,8 +462,25 @@ def _download_item_inner(item, target_dir, log):
         return None
 
     os.makedirs(target_dir, exist_ok=True)
-    with open(target_path, "wb") as f:
-        f.write(content)
+    if local and came_from is None:
+        if _same_design(target_path, content):
+            _remember(target_path, current["id"])
+            log(t("log_already_present", label=label))
+            return target_path
+        if not _keep_local_work(target_path, log):
+            return target_path
+    # Whole or not at all: an interrupted write must not leave half a design under its name.
+    fresh = target_path + ".download"
+    try:
+        with open(fresh, "wb") as f:
+            f.write(content)
+        os.replace(fresh, target_path)
+    except OSError as e:
+        if os.path.exists(fresh):
+            os.remove(fresh)
+        log(t("log_download_error", label=label, file=current["fileName"], error=e))
+        return None
+    _remember(target_path, current["id"])
     log(t("log_saved", file=current["fileName"]))
     return target_path
 
@@ -380,7 +501,6 @@ def _flatten_xlinks(file_paths, log):
     Zapis idzie przez plik tymczasowy i dopiero potem podmianę, żeby przerwanie w trakcie
     nie zostawiło uszkodzonego dokumentu. Każdy błąd jest połykany: to naprawa wygody, a nie
     część pobierania — nieudana nie może wywrócić tego, co już się udało ściągnąć."""
-    pattern = re.compile(rb'(<XLink\b[^>]*?\bfile=")([^"]+)(")')
     repaired_total = 0
 
     for path in file_paths:
@@ -409,7 +529,7 @@ def _flatten_xlinks(file_paths, log):
         new_entries = []
         for info, data in entries:
             if info.filename.lower().endswith(".xml"):
-                data = pattern.sub(fix, data)
+                data = _XLINK_FILE.sub(fix, data)
             new_entries.append((info, data))
 
         if changed == 0:
@@ -420,7 +540,10 @@ def _flatten_xlinks(file_paths, log):
             with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
                 for info, data in new_entries:
                     zf.writestr(info.filename, data)
+            came_from = _untouched(path)
             os.replace(tmp, path)
+            if came_from is not None:
+                _remember(path, came_from)
             repaired_total += changed
             log(t("log_relinked", file=os.path.basename(path), count=changed))
         except Exception as e:

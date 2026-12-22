@@ -725,6 +725,44 @@ Download the newest version?</source>
 Soll die neueste Version heruntergeladen werden?</translation>
     </message>
     <message>
+        <source>Changed files in the folder</source>
+        <comment>local_changes_title</comment>
+        <translation>Geänderte Dateien im Ordner</translation>
+    </message>
+    <message>
+        <source>{file} in the download folder is not the file EasyPDM has: it was changed here, or a newer one has been uploaded since.
+
+Replace it? Your file is kept beside it under another name. With No it stays as it is.
+
+The answer applies to every such file in this download.</source>
+        <comment>local_changes_body</comment>
+        <translation>{file} im Downloadordner ist nicht die Datei aus EasyPDM: Sie wurde hier geändert, oder inzwischen wurde eine neuere hochgeladen.
+
+Ersetzen? Ihre Datei bleibt unter anderem Namen daneben erhalten. Bei „Nein“ bleibt sie unverändert.
+
+Die Antwort gilt für alle solchen Dateien dieses Downloads.</translation>
+    </message>
+    <message>
+        <source>mine</source>
+        <comment>mine</comment>
+        <translation>meine</translation>
+    </message>
+    <message>
+        <source>  {file}: differs from the one in EasyPDM, your file stays.</source>
+        <comment>log_local_kept</comment>
+        <translation>  {file}: weicht von der Datei in EasyPDM ab, Ihre Datei bleibt.</translation>
+    </message>
+    <message>
+        <source>  Your changed file is kept as {file}.</source>
+        <comment>log_local_moved</comment>
+        <translation>  Ihre geänderte Datei bleibt als {file} erhalten.</translation>
+    </message>
+    <message>
+        <source>  {file}: your file could not be moved aside ({error}), so it stays.</source>
+        <comment>log_local_in_use</comment>
+        <translation>  {file}: Ihre Datei konnte nicht beiseitegelegt werden ({error}) und bleibt deshalb.</translation>
+    </message>
+    <message>
         <source>  {label}: keeping the existing local revision ({rev_list}).</source>
         <comment>log_keeping_local_revision</comment>
         <translation>  {label}: die vorhandene lokale Revision wird beibehalten ({rev_list}).</translation>
