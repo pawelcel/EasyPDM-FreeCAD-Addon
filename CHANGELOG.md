@@ -6,6 +6,12 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+## [26.12.22]
+
+**In short:** Download no longer overwrites or alters designs you have changed, and a broken upload no longer costs the item its STEP. Updating is recommended for everyone.
+
+Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD. The EasyPDM server stays as it is. The first download after the update may ask about files you did not change, because older versions did not note what they had downloaded.
+
 ### Fixed
 - **Download keeps your changes.** A file in the download folder was judged by its size alone: changed and of another size, it was overwritten without a word; changed and of the same size, it passed for current. Download now compares the content. A file you have not touched is replaced by a newer one; for one that differs you are asked once per download, and even when you agree your file is kept beside it as `… (mine date time).FCStd`.
 - **An assembly you keep stays as it is.** After answering No to replacing a changed assembly, Download still pointed its links at the parts in the download folder, so it could open with other geometry. Files that did not come from the download are no longer touched.
