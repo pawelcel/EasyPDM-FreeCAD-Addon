@@ -8,6 +8,8 @@ the macros were released with EasyPDM itself; see the
 
 ### Fixed
 - **Download keeps your changes.** A file in the download folder was judged by its size alone: changed and of another size, it was overwritten without a word; changed and of the same size, it passed for current. Download now compares the content. A file you have not touched is replaced by a newer one; for one that differs you are asked once per download, and even when you agree your file is kept beside it as `… (mine date time).FCStd`.
+- **An assembly you keep stays as it is.** After answering No to replacing a changed assembly, Download still pointed its links at the parts in the download folder, so it could open with other geometry. Files that did not come from the download are no longer touched.
+- **Backups are not revisions.** With only a FreeCAD backup (`.FCBak`) of the item in the folder, Download asked about an older revision and could take the backup for the design.
 - **An interrupted STEP upload keeps the previous STEP.** The old STEP, picture and 3D view were deleted before the new STEP was sent, so a lost connection left the item without them. They are now deleted only once the new STEP is on the server.
 
 ## [26.12.18.1]

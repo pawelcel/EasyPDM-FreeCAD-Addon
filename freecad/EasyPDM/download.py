@@ -266,7 +266,8 @@ def _local_revision_files(target_dir, item_number, name):
     try:
         for fname in os.listdir(target_dir):
             m = pattern.match(fname)
-            if m:
+            # Only designs: FreeCAD's own backup of one (.FCBak) is not a revision anybody has.
+            if m and fname.lower().endswith(".fcstd"):
                 result.append((m.group(1), os.path.join(target_dir, fname)))
     except OSError:
         pass
@@ -318,11 +319,19 @@ def _untouched(path):
     return None
 
 
-def _remember(path, attachment_id):
-    """Failing to remember only means a question at the next download, so it never fails this one."""
+def _downloaded(path):
+    """Whether the file at `path` is one the download put there, and nobody has changed it since. Only
+    such a file may be changed here (_flatten_xlinks)."""
+    return _untouched(path) is not None and bool(_known_files()[os.path.abspath(path)].get("downloaded"))
+
+
+def _remember(path, attachment_id, downloaded):
+    """`downloaded`: the file came from the server; False for one found here with the same content.
+    Failing to remember only means a question at the next download, so it never fails this one."""
     try:
         known = _known_files()
-        known[os.path.abspath(path)] = {"hash": _file_hash(path), "attachment": str(attachment_id)}
+        known[os.path.abspath(path)] = {"hash": _file_hash(path), "attachment": str(attachment_id),
+                                        "downloaded": downloaded}
         tmp = _known_path() + ".new"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(known, f, indent=1)
@@ -365,7 +374,13 @@ def _keep_local_work(path, log):
         log(t("log_local_kept", file=os.path.basename(path)))
         return False
     stem, ext = os.path.splitext(path)
-    mine = "%s (%s %s)%s" % (stem, t("mine"), time.strftime("%Y-%m-%d %H.%M.%S"), ext)
+    stamp = "%s %s" % (t("mine"), time.strftime("%Y-%m-%d %H.%M.%S"))
+    mine = "%s (%s)%s" % (stem, stamp, ext)
+    # Two in one second: os.rename would replace the first one on Linux.
+    n = 2
+    while os.path.exists(mine):
+        mine = "%s (%s, %d)%s" % (stem, stamp, n, ext)
+        n += 1
     try:
         os.rename(path, mine)
     except OSError as e:
@@ -464,7 +479,7 @@ def _download_item_inner(item, target_dir, log):
     os.makedirs(target_dir, exist_ok=True)
     if local and came_from is None:
         if _same_design(target_path, content):
-            _remember(target_path, current["id"])
+            _remember(target_path, current["id"], downloaded=False)
             log(t("log_already_present", label=label))
             return target_path
         if not _keep_local_work(target_path, log):
@@ -480,7 +495,7 @@ def _download_item_inner(item, target_dir, log):
             os.remove(fresh)
         log(t("log_download_error", label=label, file=current["fileName"], error=e))
         return None
-    _remember(target_path, current["id"])
+    _remember(target_path, current["id"], downloaded=True)
     log(t("log_saved", file=current["fileName"]))
     return target_path
 
@@ -498,6 +513,9 @@ def _flatten_xlinks(file_paths, log):
     faktycznie leży w tym samym folderze. Dzięki temu odnośnik, którego nie pobraliśmy
     (coś spoza tego drzewa), zostaje nietknięty zamiast zostać wskazany w próżnię.
 
+    Only files this download put there (_downloaded). One kept because it was changed here links to
+    the components its owner chose; pointed at the ones beside it, it opened with other geometry.
+
     Zapis idzie przez plik tymczasowy i dopiero potem podmianę, żeby przerwanie w trakcie
     nie zostawiło uszkodzonego dokumentu. Każdy błąd jest połykany: to naprawa wygody, a nie
     część pobierania — nieudana nie może wywrócić tego, co już się udało ściągnąć."""
@@ -505,6 +523,8 @@ def _flatten_xlinks(file_paths, log):
 
     for path in file_paths:
         if not path or not path.lower().endswith(".fcstd") or not os.path.exists(path):
+            continue
+        if not _downloaded(path):
             continue
         folder = os.path.dirname(path)
         try:
@@ -543,7 +563,7 @@ def _flatten_xlinks(file_paths, log):
             came_from = _untouched(path)
             os.replace(tmp, path)
             if came_from is not None:
-                _remember(path, came_from)
+                _remember(path, came_from, downloaded=True)
             repaired_total += changed
             log(t("log_relinked", file=os.path.basename(path), count=changed))
         except Exception as e:
