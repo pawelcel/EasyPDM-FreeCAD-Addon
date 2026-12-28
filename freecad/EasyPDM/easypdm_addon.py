@@ -153,7 +153,7 @@ def require_item(doc):
 
 
 def item_label(item):
-    return item.get("recordName") or "%s(%s)" % (item.get("itemNumber"), item.get("name") or item.get("fileName"))
+    return item.get("recordName") or "%s(%s)" % (item.get("itemNumberLabel") or item.get("itemNumber"), item.get("name") or item.get("fileName"))
 
 
 class DeviceLoginDialog(QtWidgets.QDialog):

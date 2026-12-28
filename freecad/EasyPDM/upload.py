@@ -1744,7 +1744,7 @@ def push_to_existing_item(doc, item_id, confirm_new_revision, target_folder=None
         # bez pytania kogokolwiek o zgodę. Zamiast tego twardo blokujemy z komunikatem —
         # to poprzednie zachowanie (cichy PATCH + wysyłka) było błędem.
         QtWidgets.QMessageBox.warning(
-            None, t("pdm_title"), t("upload_blocked_review", number=item.get("itemNumber", item_id))
+            None, t("pdm_title"), t("upload_blocked_review", number=item.get("itemNumberLabel") or item.get("itemNumber", item_id))
         )
         return None
     else:
@@ -1766,7 +1766,7 @@ def push_to_existing_item(doc, item_id, confirm_new_revision, target_folder=None
             raise RuntimeError(
                 t(
                     "status_revision_mismatch",
-                    number=item.get("itemNumber"),
+                    number=item.get("itemNumberLabel") or item.get("itemNumber"),
                     revision=revision,
                     error=exc,
                 )
@@ -1940,7 +1940,7 @@ def submit_via_browser(doc, target_folder):
         preset = None
     if matched:
         if preset or _ask_yes_no(
-            t("already_linked_confirm", number=matched.get("itemNumber"), name=matched.get("fileName")),
+            t("already_linked_confirm", number=matched.get("itemNumberLabel") or matched.get("itemNumber"), name=matched.get("fileName")),
             default_yes=True,
         ):
             def confirm_new_revision():
@@ -2054,7 +2054,7 @@ def sync_stale_children(parent_item_id, local_child_ids):
     if not stale:
         return
 
-    lines = "\n".join(f"- {c.get('itemNumber')}({c.get('fileName')})" for c in stale)
+    lines = "\n".join(f"- {c.get('itemNumberLabel') or c.get('itemNumber')}({c.get('fileName')})" for c in stale)
     if not _ask_yes_no(t("stale_children_confirm", count=len(stale), lines=lines), default_yes=False):
         return
 
@@ -2214,7 +2214,7 @@ def process_assembly_tree(top_doc, target_folder=None):
             line += f" ×{qty}"
         m = match_by_file.get(f)
         if m:
-            line += t("already_in_pdm_as", number=m.get("itemNumber"), name=m.get("fileName"))
+            line += t("already_in_pdm_as", number=m.get("itemNumberLabel") or m.get("itemNumber"), name=m.get("fileName"))
             if m.get("status") in blocking:
                 line += t("not_sent_suffix", status=status_labels[m.get("status")])
         return line
@@ -2301,7 +2301,7 @@ def process_assembly_tree(top_doc, target_folder=None):
             doc_to_item_id[file_path] = matched["id"]
             matched_status = matched.get("status")
             if matched_status in ("sprawdzany", "wydany"):
-                locked_matches.append((matched.get("itemNumber"), matched.get("fileName"), matched_status))
+                locked_matches.append((matched.get("itemNumberLabel") or matched.get("itemNumber"), matched.get("fileName"), matched_status))
             elif update_existing:
                 # Ta sama droga co ręczne dogranie do istniejącego elementu. Element jest
                 # w pracy, więc pytania o nową rewizję nie będzie -- a gdyby status zdążył się

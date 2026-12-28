@@ -6,6 +6,12 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+## [26.12.28]
+
+**In short:** files with hexadecimal item numbers are recognised. Without such numbers there is no need to update.
+
+Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD. Hexadecimal numbers need EasyPDM 26.12.29; with older servers the add-on works as before.
+
 ### Added
 - **Hexadecimal item numbers.** Upload and Download recognise files named after a hexadecimal number, e.g. `E001F(Bracket).A.FCStd`, which EasyPDM 26.12.29 can give (Settings → Numbering).
 

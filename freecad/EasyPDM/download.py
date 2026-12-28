@@ -674,7 +674,7 @@ def _run_download(top_item, target_dir, log):
     z pełnym tracebackiem, a nie cichym zniknięciem makra bez żadnego okna na końcu
     (dokładnie to przydarzyło się w praktyce, zanim doszło to zabezpieczenie — zob. też
     poprawiony _download_children_recursive, gdzie leżała PIERWOTNA przyczyna)."""
-    log(t("log_downloading_top", number=top_item["itemNumber"], name=top_item["fileName"], dir=target_dir))
+    log(t("log_downloading_top", number=top_item.get("itemNumberLabel") or top_item["itemNumber"], name=top_item["fileName"], dir=target_dir))
 
     seen = {top_item["id"]}
 
