@@ -236,6 +236,10 @@ def run_id():
 # jednak male, bo "C0005.A" to juz konwencja PDM, a nie przypadkowa nazwa uzytkownika.
 _REVISION_NAME_PATTERN = re.compile(r"^(?P<prefix>[A-Za-z]*)(?P<number>\d+)\s*(?:\((?P<name>.+)\))?(?:\.[A-Za-z]+)?$")
 
+# The number as it is shown, at the start of a record name: "C0005", or "E001F" when the server
+# gives hexadecimal numbers.
+_NUMBER_LABEL_PATTERN = re.compile(r"^([A-Za-z]*[0-9A-Fa-f]+)\s*(?:\(|\.|$)")
+
 def _record_key(text):
     """Nazwa rekordu sprowadzona do postaci porównywalnej: bez spacji (stara konwencja
     "5 (Wspornik)" i nowa "5(Wspornik)" to ten sam rekord) i bez wielkości liter."""
@@ -714,14 +718,10 @@ def match_existing_item(doc, existing_items):
     dodatkowego sprawdzenia nazwy makro po cichu podpięłoby dokument pod zupełnie
     NIEPOWIĄZANY, istniejący element PDM o tym samym numerze. Dlatego wymagamy zgodności
     OBU: numeru ORAZ nazwy (części w nawiasie) z fileName dopasowanego elementu."""
-    m = _REVISION_NAME_PATTERN.match(doc.Label)
-    if not m:
-        return None
-    item_number = int(m.group("number"))
-    # Numer tylko zawęża wybór -- o trafieniu decyduje pełna nazwa rekordu, zob.
-    # label_matches_item (sam numer łapał np. "testc2" jako element #2).
+    # The whole record name decides, see label_matches_item. The number is not read out of the
+    # label: a hexadecimal one ("E001F") cannot be told from a decimal one by looking.
     for it in existing_items:
-        if it.get("itemNumber") == item_number and label_matches_item(doc.Label, it):
+        if it.get("itemNumber") is not None and label_matches_item(doc.Label, it):
             return it
     return None
 
@@ -733,16 +733,21 @@ def match_existing_item_single(doc):
     because there is exactly one document to check -- process_assembly_tree below still
     fetches the full list once and reuses it across all of an assembly's components, which
     stays cheaper than one targeted request per component for a non-trivial assembly."""
+    paths = []
+    number_label = _NUMBER_LABEL_PATTERN.match(doc.Label)
+    if number_label:
+        paths.append("/items/by-label/" + number_label.group(1))
     m = _REVISION_NAME_PATTERN.match(doc.Label)
-    if not m:
-        return None
-    item_number = int(m.group("number"))
-    try:
-        it = api_get(f"/items/by-number/{item_number}")
-    except Exception:
-        return None
-    if it and label_matches_item(doc.Label, it):
-        return it
+    if m:
+        # An EasyPDM before by-label existed; its numbers are decimal.
+        paths.append(f"/items/by-number/{int(m.group('number'))}")
+    for path in paths:
+        try:
+            it = api_get(path)
+        except Exception:
+            it = None
+        if it and label_matches_item(doc.Label, it):
+            return it
     return None
 
 # Materiał "Default" to to, co FreeCAD przypisuje bryle, której nikt nie nadał materiału --

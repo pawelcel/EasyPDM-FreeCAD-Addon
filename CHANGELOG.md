@@ -6,6 +6,9 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+### Added
+- **Hexadecimal item numbers.** Upload and Download recognise files named after a hexadecimal number, e.g. `E001F(Bracket).A.FCStd`, which EasyPDM 26.12.29 can give (Settings → Numbering).
+
 ## [26.12.22]
 
 **In short:** Download no longer overwrites or alters designs you have changed, and a broken upload no longer costs the item its STEP. Updating is recommended for everyone.

@@ -196,7 +196,7 @@ def transfer_cancelled():
 def progress_finish():
     _progress_send("POST", "/progress/finish", {})
 
-def _revision_attachment_pattern(item_number, name):
+def _revision_attachment_pattern(item_number, name, number_label=None):
     """Regex dopasowujący własną konwencję nazewnictwa makr PDM: "numer (nazwa).REWIZJA."
     — grupa 1 to litera rewizji. Ta sama nazwa co nada upload.py (zob. tam
     _rename_and_upload) — dzięki temu pobieranie i wysyłanie zawsze się zgadzają."""
@@ -204,8 +204,13 @@ def _revision_attachment_pattern(item_number, name):
     # (Ustawienia -> Nazewnictwo), a zalaczniki wgrane przed wlaczeniem tych ustawien maja
     # sam numer -- oba warianty musza pasowac, inaczej pobieranie przestaloby widziec
     # wlasne starsze pliki.
+    # number_label: the number as the server shows it; a hexadecimal one ("E001F") does not
+    # contain the decimal number at all.
+    number = rf"[A-Za-z]*0*{item_number}"
+    if number_label:
+        number = rf"(?:{number}|{re.escape(number_label)})"
     return re.compile(
-        rf"^[A-Za-z]*0*{item_number}\s*(?:\({re.escape(sanitize_filename(name))}\))?\.([A-Za-z]+)\.",
+        rf"^{number}\s*(?:\({re.escape(sanitize_filename(name))}\))?\.([A-Za-z]+)\.",
         re.IGNORECASE,
     )
 
@@ -239,7 +244,7 @@ def _find_current_attachment(item, attachments):
     number = item.get("itemNumber")
     name = item.get("fileName", "")
     if number is not None:
-        pattern = _revision_attachment_pattern(number, name)
+        pattern = _revision_attachment_pattern(number, name, item.get("itemNumberLabel"))
         matches = []
         for a in attachments:
             m = pattern.match(a["fileName"])
@@ -256,12 +261,12 @@ def _find_current_attachment(item, attachments):
             return matches[-1][1]
     return attachments[-1]
 
-def _local_revision_files(target_dir, item_number, name):
+def _local_revision_files(target_dir, item_number, name, number_label=None):
     """Lokalne pliki w target_dir pasujące do konwencji nazw TEGO elementu (dowolna
     rewizja) — do wykrycia "mam już starszą rewizję" (patrz _download_item)."""
     if item_number is None:
         return []
-    pattern = _revision_attachment_pattern(item_number, name)
+    pattern = _revision_attachment_pattern(item_number, name, number_label)
     result = []
     try:
         for fname in os.listdir(target_dir):
@@ -453,7 +458,7 @@ def _download_item_inner(item, target_dir, log):
 
     older = [
         (rev, path)
-        for rev, path in _local_revision_files(target_dir, number, name)
+        for rev, path in _local_revision_files(target_dir, number, name, item.get("itemNumberLabel"))
         if path != target_path
     ]
     if older and not local:
