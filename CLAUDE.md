@@ -1,6 +1,6 @@
 # Working on EasyPDM for FreeCAD
 
-Conventions that are easy to miss. The EasyPDM server, web app and the Inventor macros live in
+Conventions that are easy to miss. The EasyPDM server and web app live in
 [pawelcel/EasyPDM](https://github.com/pawelcel/EasyPDM), the SolidWorks add-in and macros in
 [pawelcel/EasyPDM-SolidWorks-Addon](https://github.com/pawelcel/EasyPDM-SolidWorks-Addon); each has its own CLAUDE.md.
 

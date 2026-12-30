@@ -220,7 +220,7 @@ operation**, not two separate ones.
      the rest of the upload (the `.FCStd` file is already safely saved in the PDM at that
      point).
 
-5a. **Material and mass of a part go to the PDM, as in the SolidWorks and Inventor macros.**
+5a. **Material and mass of a part go to the PDM, as in the SolidWorks macros.**
    The macro reads the material assigned in FreeCAD (`ShapeMaterial`) from the part's visible
    final solids — a PartDesign Body or the result of a Part operation, never its sketches or
    intermediate features. The material is filled in, locked, in the browser form, and after the
