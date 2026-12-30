@@ -6,6 +6,12 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+## [26.12.31]
+
+**In short:** Download no longer takes an ordinary attachment, such as a PDF certificate, for the item's FreeCAD file.
+
+Update through the Addon Manager, or unpack the zip over the old add-on, and restart FreeCAD. The EasyPDM server stays as it is.
+
 ### Fixed
 - **Download takes the item's CAD file.** An ordinary attachment of the same revision, such as a certificate in PDF, or the file of another CAD program, could be fetched instead of the FreeCAD model. It is now taken only when the item has no CAD file. Of two CAD files of one revision, the newer one is fetched.
 
