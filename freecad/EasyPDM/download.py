@@ -231,13 +231,20 @@ def _find_current_attachment(item, attachments):
     -- bez tego filtra powyższy fallback "najnowiej wgrany" mógł (i realnie potrafił, po
     dodaniu eksportu PDF, który wgrywa się na końcu) wybrać PDF zamiast właściwego pliku
     CAD, co kończyło się błędem przy próbie otwarcia go jako dokumentu FreeCAD."""
-    attachments = [a for a in attachments if a.get("role") in (None, "cad")]
+    # The item's CAD file comes first, and of those the FreeCAD one: an item can also hold the file
+    # of another CAD program. A file without a role (a certificate, a data sheet) is taken only when
+    # there is no CAD file at all. The caller refuses what is not an .FCStd.
+    def of(role, own):
+        return [a for a in attachments if a.get("role") == role
+                and (not own or a["fileName"].lower().endswith(".fcstd"))]
+    attachments = of("cad", True) or of(None, True) or of("cad", False) or of(None, False)
     if not attachments:
         return None
 
     wanted_revision = item.get("revisionNumber")
     if wanted_revision:
-        for a in attachments:
+        # The list is oldest first; the newest of a revision is the current file, as the server sees it.
+        for a in reversed(attachments):
             if a.get("revisionNumber") == wanted_revision:
                 return a
 

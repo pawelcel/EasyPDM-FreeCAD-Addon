@@ -6,6 +6,9 @@ the macros were released with EasyPDM itself; see the
 
 ## [Unreleased]
 
+### Fixed
+- **Download takes the item's CAD file.** An ordinary attachment of the same revision, such as a certificate in PDF, or the file of another CAD program, could be fetched instead of the FreeCAD model. It is now taken only when the item has no CAD file. Of two CAD files of one revision, the newer one is fetched.
+
 ## [26.12.28]
 
 **In short:** files with hexadecimal item numbers are recognised. Without such numbers there is no need to update.
