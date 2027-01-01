@@ -4,11 +4,15 @@ All notable changes to EasyPDM for FreeCAD are documented in this file. Until 0.
 the macros were released with EasyPDM itself; see the
 [EasyPDM changelog](https://github.com/pawelcel/EasyPDM/blob/main/CHANGELOG.md) for that history.
 
-## [Unreleased]
+## [27.1.1]
+
+**In short:** send your own version of an item as a candidate, for the project's lead to pick from, and keep one file name through all revisions.
+
+Update through the Addon Manager and restart FreeCAD. Both functions need EasyPDM 27.1.2; with an older server the add-on works as before.
 
 ### Added
-- **Candidate.** With the new Candidate switch on, Upload does not replace the item's file: your version, with its STEP, picture, drawing PDF, mass and components, goes beside it as your candidate, and the project's lead picks in EasyPDM which one becomes valid. It works also while somebody else has the item locked or the item is released. Needs the EasyPDM release after 27.1.1.
-- **One file name for the life of an item.** When EasyPDM is set to leave the revision out of the CAD file name (Settings → Numbering, in the EasyPDM release after 27.1.1), the design of items created from then on is called `C0005.FCStd` in every revision, so assemblies need no repointing after a new one. STEP and PDF files keep the revision in their name. With an older EasyPDM nothing changes.
+- **Candidate.** With the new Candidate switch on, Upload does not replace the item's file: your version, with its STEP, picture, drawing PDF, mass and components, goes beside it as your candidate, and the project's lead picks in EasyPDM which one becomes valid. It works also while somebody else has the item locked or the item is released. Needs EasyPDM 27.1.2.
+- **One file name for the life of an item.** When EasyPDM is set to leave the revision out of the CAD file name (Settings → Numbering, from EasyPDM 27.1.2), the design of items created from then on is called `C0005.FCStd` in every revision, so assemblies need no repointing after a new one. STEP and PDF files keep the revision in their name. With an older EasyPDM nothing changes.
 
 ## [26.12.31]
 
