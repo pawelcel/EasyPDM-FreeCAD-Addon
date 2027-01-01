@@ -879,14 +879,23 @@ def _component_record_name(linked_doc):
     ta sama nazwa bez rozszerzenia -- oba ustawia _rename_and_upload. Zgodność tych dwóch
     wystarcza, żeby rozpoznać plik z PDM bez pytania serwera: zwykły plik ("Plate.FCStd",
     etykieta "Plate") nie ma kropki z rewizją, a ręcznie zmieniona etykieta nie zgadza się z
-    nazwą pliku."""
+    nazwą pliku.
+
+    A file without the revision in its name (`revision_in_name`) looks like any other by its name, so
+    there the version stamp an upload puts into the document decides. Its label has the revision
+    until the document is opened again; FreeCAD then names it after the file."""
     try:
         base = os.path.splitext(os.path.basename(linked_doc.FileName or ""))[0]
+        label = linked_doc.Label
     except Exception:
         return None
-    if not base or base != linked_doc.Label or "." not in base:
+    if not base:
         return None
-    return base.rsplit(".", 1)[0]
+    if base == label and "." in base:
+        return base.rsplit(".", 1)[0]
+    if base == re.sub(r"\.[A-Z]+$", "", label) and structure.content_version(linked_doc):
+        return base
+    return None
 
 def _label_links(doc):
     """Nadaje linkom złożenia nazwy komponentów z PDM, np. "2(Plate 1)" zamiast "Body001".
@@ -1008,7 +1017,8 @@ def _refresh_drawing_sheet(doc, item_id):
     except Exception as e:
         App.Console.PrintMessage("EasyPDM: could not refresh the drawing sheet: %s\n" % e)
 
-def _rename_and_upload(doc, item_id, record_name, name, revision, target_folder=None, export_step=True, export_pdf=False):
+def _rename_and_upload(doc, item_id, record_name, name, revision, target_folder=None, export_step=True, export_pdf=False,
+                       revision_in_name=True):
     """Wspólna końcówka obu trybów: KOPIUJE bieżący plik dokumentu do PDM pod nazwą
     "numer (nazwa).REWIZJA.rozszerzenie" (ta sama konwencja numer/nazwa co itemDisplayLabel
     we froncie, plus litera rewizji — zob. revision_label) — i teraz TAK SAMO zapisuje
@@ -1046,10 +1056,15 @@ def _rename_and_upload(doc, item_id, record_name, name, revision, target_folder=
     wysłanego lokalnego pliku (doc.FileName). "localRenamed" mówi, czy lokalny
     plik FAKTYCZNIE zmienił ścieżkę (False, jeśli już tam był — np. powtórna wysyłka tej samej
     rewizji już przemianowanego pliku) — do komunikatu końcowego w run(), żeby nie sugerować
-    przenosin, które się nie odbyły."""
+    przenosin, które się nie odbyły.
+
+    `revision_in_name` False (the item's `revisionInFileName`, Settings -> Numbering in EasyPDM):
+    the design is called "C0005.FCStd" for the life of the item, so the links to it survive a new
+    revision. The STEP, the PDF and the picture take their name from the document's label, which
+    carries the revision either way."""
     ext = os.path.splitext(doc.FileName)[1]
     name_prefix = sanitize_filename(record_name)
-    new_filename = f"{name_prefix}.{revision_label(revision)}{ext}"
+    new_filename = f"{name_prefix}.{revision_label(revision)}{ext}" if revision_in_name else name_prefix + ext
     new_label = f"{record_name}.{revision_label(revision)}"
     new_local_path = os.path.join(target_folder or os.path.dirname(doc.FileName), new_filename)
 
@@ -1078,6 +1093,9 @@ def _rename_and_upload(doc, item_id, record_name, name, revision, target_folder=
     # check knows which EasyPDM file a local copy is (structure.py).
     content_version = structure.stamp(doc)
     local_renamed = _save_local_as_pdm_name(doc, new_local_path)
+    if doc.Label != new_label:
+        # Save As names the document after its file, which may have no revision.
+        doc.Label = new_label
     if local_renamed:
         _refresh_links_to(doc)
 
@@ -1752,7 +1770,8 @@ def push_to_existing_item(doc, item_id, confirm_new_revision, target_folder=None
 
     try:
         return _rename_and_upload(
-            doc, item_id, record_name_text(item), item["fileName"], revision, target_folder, export_step, export_pdf
+            doc, item_id, record_name_text(item), item["fileName"], revision, target_folder, export_step, export_pdf,
+            revision_in_name=item.get("revisionInFileName") is not False,
         )
     except Exception as exc:
         if status_changed:
@@ -2023,6 +2042,7 @@ def submit_via_browser(doc, target_folder):
     return _rename_and_upload(
         doc, ticket_data["itemId"], record_name_text(ticket_data, ticket_data["name"]), ticket_data["name"],
         1, target_folder, export_step, export_pdf,
+        revision_in_name=ticket_data.get("revisionInFileName") is not False,
     )
 
 def sync_stale_children(parent_item_id, local_child_ids):
@@ -2405,6 +2425,7 @@ def process_assembly_tree(top_doc, target_folder=None):
                         result = _rename_and_upload(
                             doc, ticket_data["itemId"], record_name_text(ticket_data, ticket_data["name"]), ticket_data["name"],
                             1, target_folder, comp_export_step, comp_export_pdf,
+                            revision_in_name=ticket_data.get("revisionInFileName") is not False,
                         )
                         newly_created_paths.add(file_path)
                 except Exception as e:
