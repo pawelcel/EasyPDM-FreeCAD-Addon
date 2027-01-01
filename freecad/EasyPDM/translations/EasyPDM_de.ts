@@ -662,6 +662,11 @@ Upload them, then upload the drawing again.</source>
 Senden Sie diese und danach die Zeichnung noch einmal.</translation>
     </message>
     <message>
+        <source>Drawing sent: {item}, revision {revision}.</source>
+        <comment>drawing_sent</comment>
+        <translation>Zeichnung gesendet: {item}, Revision {revision}.</translation>
+    </message>
+    <message>
         <source>The drawing was sent, but what it shows could not be recorded: {error}</source>
         <comment>drawing_links_failed</comment>
         <translation>Die Zeichnung wurde gesendet, aber was sie zeigt, konnte nicht gespeichert werden: {error}</translation>

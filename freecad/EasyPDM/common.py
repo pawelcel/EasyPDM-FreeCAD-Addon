@@ -542,6 +542,7 @@ TRANSLATIONS = {
     "upload_blocked_review": "Cannot upload — item #{number} has status \"Under review\". Wait until the review finishes (the item returns to \"In progress\"), or change the status manually in the web application.",
     "drawing_or_assembly": "This document has a drawing page and links to {count} other files. Is it a drawing of them?\n\n\"No\" sends it as an assembly.",
     "drawing_shows_unknown": "The drawing was sent. These files it shows are not in EasyPDM yet, so they are not linked to it:\n\n{files}\n\nUpload them, then upload the drawing again.",
+    "drawing_sent": "Drawing sent: {item}, revision {revision}.",
     "drawing_links_failed": "The drawing was sent, but what it shows could not be recorded: {error}",
     "candidate_not_in_pdm": "{file} is not in EasyPDM yet. A candidate needs an item that is there: switch Candidate off and upload it first.",
     "candidate_server_too_old": "This EasyPDM server does not know candidates yet. Switch Candidate off to upload.",

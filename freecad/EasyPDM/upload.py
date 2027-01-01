@@ -2830,8 +2830,10 @@ def _drawing_item_of(doc):
 def _ask_where_drawing_goes(doc):
     ticket = str(uuid.uuid4())
     opened_tab = False
-    if not publish_cad_request(ticket, doc.Label, "drawing"):
-        open_in_browser(build_browser_create_url(doc.Label, ticket, item_type="drawing"))
+    # The first model it shows that EasyPDM knows: picked beforehand when the drawing is attached.
+    suggested = next((item["itemNumber"] for item in map(match_existing_item_single, _shown_documents(doc)) if item), None)
+    if not publish_cad_request(ticket, doc.Label, "drawing", suggested_item_number=suggested):
+        open_in_browser(build_browser_create_url(doc.Label, ticket, suggested_item_number=suggested, item_type="drawing"))
         opened_tab = True
     answer = wait_for_ticket(ticket, raise_browser=opened_tab)
     return None if answer is None else api_get(f"/items/{answer['itemId']}")
@@ -2864,7 +2866,7 @@ def _upload_drawing_file(doc, item, revision, target_folder, first):
         extra_fields={"role": "drawing", "contentVersion": content_version},
     )
     _upload_pdf_attachment(doc, item["id"])
-    return {"itemId": item["id"], "itemNumber": record, "newPath": doc.FileName, "localRenamed": renamed}
+    return {"itemId": item["id"], "itemNumber": record, "revision": revision_label(revision), "newPath": doc.FileName, "localRenamed": renamed}
 
 def _link_shown_items(doc, item_id):
     """Tells EasyPDM which items the drawing shows. Links are only added: one made in the browser for
@@ -2905,7 +2907,7 @@ def _send_drawing(doc, target_folder):
         if not _RUN["cancelled"]:
             QtWidgets.QMessageBox.information(None, t("pdm_title"), t("nothing_sent"))
         return
-    missing = []
+    missing, links_failed = [], False
     if item.get("itemType") == "drawing":
         try:
             missing = _link_shown_items(doc, item["id"])
@@ -2913,6 +2915,7 @@ def _send_drawing(doc, target_folder):
             raise
         except Exception as e:
             # The drawing itself is there; its links can be made in the browser.
+            links_failed = True
             QtWidgets.QMessageBox.warning(None, t("pdm_title"), t("drawing_links_failed", error=e))
     App.Console.PrintMessage(f"EasyPDM: drawing sent as {result['itemNumber']}, from {result['newPath']}\n")
     progress_mark(TOP_DOCUMENT_PROGRESS_KEY, "done")
@@ -2920,6 +2923,10 @@ def _send_drawing(doc, target_folder):
     if missing:
         _show_on_top(QtWidgets.QMessageBox.Information, t("pdm_title"),
                      t("drawing_shows_unknown", files="\n".join("- " + name for name in sorted(missing))))
+    elif not first and not links_failed:
+        # An update opens no browser, where a first upload shows its result, so it is said here.
+        _show_on_top(QtWidgets.QMessageBox.Information, t("pdm_title"),
+                     t("drawing_sent", item=result["itemNumber"], revision=result["revision"]))
 
 def _send_and_link(doc, target_folder):
     """Właściwa wysyłka: drzewo złożenia, dokument główny i relacje BOM. Wydzielone z run(),
