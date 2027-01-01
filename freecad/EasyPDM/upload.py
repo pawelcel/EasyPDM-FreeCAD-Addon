@@ -2779,13 +2779,14 @@ def _has_own_model(doc):
             continue
         if obj.TypeId == "Assembly::AssemblyObject":
             return True
-        try:
-            if obj.isDerivedFrom("App::Link") or not obj.isDerivedFrom("Part::Feature"):
-                continue
-            if obj.Shape.Solids:
-                return True
-        except Exception:
+        if obj.isDerivedFrom("App::Link") or not obj.isDerivedFrom("Part::Feature"):
             continue
+        try:
+            solid = bool(obj.Shape.Solids)
+        except Exception:  # a shape that failed to compute
+            solid = False
+        if solid:
+            return True
     return False
 
 def _is_drawing_document(doc):
