@@ -31,6 +31,7 @@ Details: [Installation](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/wiki/I
 |---|---|
 | **Upload** | Parts, assemblies (native Assembly workbench, components as BOM positions) and TechDraw drawings; the item is created or picked in the browser, with STEP, PDF, preview, mass and material — [Upload and Download](https://github.com/pawelcel/EasyPDM-FreeCAD-Addon/wiki/Upload-and-Download) |
 | **Download** | An item with its whole component tree, opened in FreeCAD |
+| **Candidate** | While it is on, Upload leaves the item as it is and puts your version beside it; the project's lead picks the one that becomes valid (needs the EasyPDM release after 27.1.1) |
 | **Folder** | Chooses once where downloaded and uploaded files go |
 | **Lock** | Locks the item you are changing, or releases your lock |
 | **Report a problem** | Opens the active document's item in the browser with EasyPDM's report form on it |

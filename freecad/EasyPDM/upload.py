@@ -176,6 +176,7 @@ from PySide import QtCore, QtWidgets
 
 from . import net
 from .common import (  # noqa: F401
+    AuthError,
     _auth_headers,
     _focus_browser_window,
     _main_window,
@@ -214,7 +215,7 @@ TOP_DOCUMENT_PROGRESS_KEY = "__top__"
 # obsługuje resztę bez kolejnych kart i bez okien.
 # "cancelled" -- użytkownik kliknął „Anuluj" w panelu postępu, zob. transfer_cancelled.
 _RUN = {"id": None, "tab_opened": False, "cancelled": False, "top_preset": None, "locked_shown": False,
-        "progress_started": False}
+        "progress_started": False, "candidate": None}
 
 def run_id():
     if _RUN["id"] is None:
@@ -1244,6 +1245,10 @@ def _save_local_as_pdm_name(doc, new_local_path):
         return False
     return True
 
+def _files_path(item_id):
+    """Where this upload's files go: the item, or the candidate being sent (send_candidate)."""
+    return f"/candidates/{_RUN['candidate']}/files" if _RUN["candidate"] else f"/items/{item_id}/attachments"
+
 def _upload_step_attachment(doc, item_id):
     """Eksportuje widoczną geometrię `doc` do STEP i wgrywa jako załącznik z rolą "step" —
     zasila stały podgląd 3D w panelu elementu w aplikacji webowej (box 2D/3D nad
@@ -1322,13 +1327,14 @@ def _upload_step_attachment(doc, item_id):
             # to byla realna przyczyna pustych plikow STEP dla zlozen.
             combined_shape.exportStep(step_path)
 
+            # A candidate leaves the item's own files alone.
             try:
-                existing = api_get(f"/items/{item_id}/attachments") or []
+                existing = [] if _RUN["candidate"] else api_get(f"/items/{item_id}/attachments") or []
             except Exception:
                 existing = []
 
             api_upload_file(
-                f"/items/{item_id}/attachments", step_path,
+                _files_path(item_id), step_path,
                 override_filename=os.path.basename(step_path),
                 extra_fields={"role": "step"},
             )
@@ -1371,7 +1377,7 @@ def _upload_mesh_attachment(shape, item_id, glb_path):
         if not triangles:
             return
         api_upload_file(
-            f"/items/{item_id}/attachments", glb_path,
+            _files_path(item_id), glb_path,
             override_filename=os.path.basename(glb_path),
             extra_fields={"role": "mesh"},
         )
@@ -1477,7 +1483,7 @@ def _upload_model_image_attachment(doc, item_id):
                 )
                 return
             api_upload_file(
-                f"/items/{item_id}/attachments", image_path,
+                _files_path(item_id), image_path,
                 override_filename=os.path.basename(image_path),
                 extra_fields={"role": "image"},
             )
@@ -1700,7 +1706,7 @@ def _upload_pdf_attachment(doc, item_id):
             if layout:
                 fields["sheetLayout"] = layout
             api_upload_file(
-                f"/items/{item_id}/attachments", pdf_path,
+                _files_path(item_id), pdf_path,
                 override_filename=os.path.basename(pdf_path),
                 extra_fields=fields,
             )
@@ -2531,7 +2537,93 @@ def _components_are_current(doc):
                  t("outdated_components_intro") + "\n\n" + "\n".join(lines))
     return False
 
-def run():
+def send_candidate(doc):
+    """Sends the document as a candidate: this person's version, kept beside the item's valid file
+    until the project's lead picks it. Nothing on the item changes, so it goes also while somebody
+    else holds the item or the item is released. Only the document itself goes: its components are
+    items of their own, and each can have candidates of its own. Returns the item."""
+    def item_of(d):
+        item = match_existing_item_single(d)
+        if item is None:
+            raise RuntimeError(t("candidate_not_in_pdm", file=os.path.basename(d.FileName)))
+        return item
+
+    item = api_get(f"/items/{item_of(doc)['id']}")
+    components = _iter_external_link_targets(doc)
+    bom = {}
+    for component, quantity in components.values():
+        component_id = item_of(component)["id"]
+        bom[component_id] = bom.get(component_id, 0) + quantity
+
+    item_id = item["id"]
+    progress_start("upload", [(TOP_DOCUMENT_PROGRESS_KEY, progress_label_for(doc.FileName))])
+    progress_mark(TOP_DOCUMENT_PROGRESS_KEY, "active")
+    try:
+        candidate_id = api_post_json(f"/items/{item_id}/candidates", {})["id"]
+    except AuthError:
+        raise
+    except Exception:
+        try:
+            api_get(f"/items/{item_id}/candidates")
+        except Exception:
+            # The item is there, its candidates are not: a server from before them.
+            raise RuntimeError(t("candidate_server_too_old")) from None
+        raise
+
+    _RUN["candidate"] = candidate_id
+    # What this version was made from, read before the new stamp takes its place: the server tells the
+    # lead when the item's valid file has changed since.
+    base_version, base_hash = structure.content_version(doc), structure.file_hash(doc.FileName)
+    try:
+        material, mass = part_material_and_mass(doc)
+        _refresh_drawing_sheet(doc, item_id)
+        content_version = structure.stamp(doc)
+        doc.recompute()
+        doc.save()
+        name = sanitize_filename(record_name_text(item))
+        if item.get("revisionInFileName") is not False:
+            name += "." + revision_label(item.get("revisionNumber") or 1)
+        api_upload_file(
+            _files_path(item_id), doc.FileName, override_filename=name + os.path.splitext(doc.FileName)[1],
+            extra_fields={"role": "cad", "contentVersion": content_version},
+        )
+        _upload_step_attachment(doc, item_id)
+        if any(obj.TypeId == "TechDraw::DrawPage" for obj in doc.Objects):
+            _upload_pdf_attachment(doc, item_id)
+        api_post_json(f"/candidates/{candidate_id}/submit", {
+            "bom": [{"itemId": i, "quantity": q} for i, q in bom.items()] if components else None,
+            "mass": _mass_text(mass) if mass is not None else None,
+            "material": material,
+            "baseVersion": base_version,
+            "baseHash": base_hash,
+        })
+    except Exception:
+        # Not sent: the document still is what it was made from.
+        meta = dict(doc.Meta or {})
+        meta.pop(structure.META_KEY, None)
+        if base_version:
+            meta[structure.META_KEY] = base_version
+        doc.Meta = meta
+        doc.save()
+        raise
+    progress_mark(TOP_DOCUMENT_PROGRESS_KEY, "done")
+    progress_finish()
+    return item
+
+def _run_candidate(doc):
+    try:
+        item = send_candidate(doc)
+    except Exception as e:
+        import traceback
+
+        App.Console.PrintError("EasyPDM: " + traceback.format_exc() + "\n")
+        progress_mark(TOP_DOCUMENT_PROGRESS_KEY, "failed")
+        progress_finish()
+        _show_on_top(QtWidgets.QMessageBox.Warning, t("pdm_title"), str(e))
+        return
+    _show_on_top(QtWidgets.QMessageBox.Information, t("pdm_title"), t("candidate_sent", item=record_name_text(item)))
+
+def run(candidate=False):
     # Krok 0: upewnij się, że jest aktywna sesja — EasyPDM.Api wymaga jej dla każdego
     # wywołania poza samym logowaniem.
     if not ensure_logged_in():
@@ -2563,6 +2655,11 @@ def run():
         except Exception as e:
             QtWidgets.QMessageBox.critical(None, t("pdm_title"), t("save_failed", error=e))
             return
+
+    if candidate:
+        # Older components or an older base do not stop a candidate: the lead sees both when picking.
+        _run_candidate(doc)
+        return
 
     # Krok 1-bis: nic nie idzie do PDM, jeśli dokument albo któryś z jego komponentów jest
     # starszym plikiem niż ten w EasyPDM -- złożenie zbudowane na nieaktualnych częściach

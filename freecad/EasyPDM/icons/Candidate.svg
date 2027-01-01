@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Candidate</title>
+  <path d="M8 12Q8 7 13 7L35 7Q40 7 40 12L40 44Q40 49 35 49L13 49Q8 49 8 44Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24 20Q24 15 29 15L51 15Q56 15 56 20L56 52Q56 57 51 57L29 57Q24 57 24 52Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 37L38 43L49 30" fill="none" stroke="#236ead" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

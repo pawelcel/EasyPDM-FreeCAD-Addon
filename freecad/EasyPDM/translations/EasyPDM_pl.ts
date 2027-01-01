@@ -156,12 +156,28 @@
         <translation>Pobierane i wysyłane pliki trafiają do {folder}</translation>
     </message>
     <message>
+        <source>Upload as a candidate</source>
+        <translation>Wyślij jako kandydata</translation>
+    </message>
+    <message>
+        <source>Send the active document beside the item's valid file, for the project's lead to pick</source>
+        <translation>Wyślij aktywny dokument obok obowiązującego pliku elementu, do wyboru przez kierownika projektu</translation>
+    </message>
+    <message>
         <source>Upload</source>
         <translation>Wyślij (Upload)</translation>
     </message>
     <message>
         <source>Send the active document to EasyPDM</source>
         <translation>Wyślij aktywny dokument do EasyPDM</translation>
+    </message>
+    <message>
+        <source>Candidate</source>
+        <translation>Kandydat</translation>
+    </message>
+    <message>
+        <source>While this is on, Upload leaves the item as it is and puts your version beside it, for the project's lead to pick</source>
+        <translation>Gdy jest włączone, wysyłanie nie zmienia elementu, tylko dodaje obok Twoją wersję, do wyboru przez kierownika projektu</translation>
     </message>
     <message>
         <source>Download</source>
@@ -622,6 +638,21 @@ Element w PDM ma teraz nową rewizję, lecz wciąż plik poprzedniej wersji — 
         <source>Cannot upload — item #{number} has status "Under review". Wait until the review finishes (the item returns to "In progress"), or change the status manually in the web application.</source>
         <comment>upload_blocked_review</comment>
         <translation>Nie można wysłać — element #{number} ma status "Sprawdzany". Poczekaj, aż recenzja się zakończy (element wróci do statusu "W pracy"), albo zmień status ręcznie w aplikacji webowej.</translation>
+    </message>
+    <message>
+        <source>{file} is not in EasyPDM yet. A candidate needs an item that is there: switch Candidate off and upload it first.</source>
+        <comment>candidate_not_in_pdm</comment>
+        <translation>{file} nie ma jeszcze w EasyPDM. Kandydat potrzebuje istniejącego elementu: wyłącz opcję Kandydat i najpierw wyślij ten plik.</translation>
+    </message>
+    <message>
+        <source>This EasyPDM server does not know candidates yet. Switch Candidate off to upload.</source>
+        <comment>candidate_server_too_old</comment>
+        <translation>Ten serwer EasyPDM nie zna jeszcze kandydatów. Żeby wysłać plik, wyłącz opcję Kandydat.</translation>
+    </message>
+    <message>
+        <source>Sent as a candidate for {item}. The item itself has not changed.</source>
+        <comment>candidate_sent</comment>
+        <translation>Wysłano jako kandydata do {item}. Sam element się nie zmienił.</translation>
     </message>
     <message>
         <source>Under review</source>

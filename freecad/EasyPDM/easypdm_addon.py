@@ -497,6 +497,67 @@ def choose_folder():
     _notify(_tr("Downloaded and uploaded files go to {folder}", folder=folder))
 
 
+CANDIDATE = "Candidate"
+
+
+def candidate_on():
+    return _params().GetBool(CANDIDATE, False)
+
+
+def _upload_texts():
+    """Upload says what it will do: with Candidate on it leaves the item as it is."""
+    if candidate_on():
+        return _tr("Upload as a candidate"), _tr("Send the active document beside the item's valid file, for the project's lead to pick")
+    return _tr("Upload"), _tr("Send the active document to EasyPDM")
+
+
+_showing_candidate = False
+
+
+def show_candidate():
+    """Brings the Candidate tick and Upload's text to the setting, in every menu and toolbar."""
+    global _showing_candidate
+    _showing_candidate = True  # ticking FreeCAD's own action runs its command again
+    try:
+        for action in _actions("EasyPDM_Candidate"):
+            action.setCheckable(True)
+            action.setChecked(candidate_on())
+        text, tip = _upload_texts()
+        _show_command("EasyPDM_Upload", text, "Upload", tip)
+    finally:
+        _showing_candidate = False
+
+
+class _CandidateCommand:
+    """The switch: while it is on, Upload sends a candidate instead of replacing the item's file."""
+
+    def GetResources(self):
+        return {"MenuText": _tr("Candidate"),
+                "ToolTip": _tr("While this is on, Upload leaves the item as it is and puts your version beside it, for the project's lead to pick"),
+                "Pixmap": _icon("Candidate"), "Checkable": candidate_on()}
+
+    def IsActive(self):
+        return True
+
+    def Activated(self, checked=None):
+        if _showing_candidate:
+            return
+        _params().SetBool(CANDIDATE, not candidate_on())
+        show_candidate()
+
+
+class _UploadCommand:
+    def GetResources(self):
+        text, tip = _upload_texts()
+        return {"MenuText": text, "ToolTip": tip, "Pixmap": _icon("Upload")}
+
+    def IsActive(self):
+        return App.ActiveDocument is not None
+
+    def Activated(self):
+        _run_safely(lambda: module("upload", fresh=True).run(candidate=candidate_on()))
+
+
 def toggle_panel():
     from . import panel
     panel.toggle()
@@ -529,10 +590,10 @@ class _Command:
 
 
 COMMANDS = [
-    ("EasyPDM_Upload", _Command(N_("Upload"), N_("Send the active document to EasyPDM"),
-                                lambda: module("upload", fresh=True).run(), "Upload", needs_document=True)),
+    ("EasyPDM_Upload", _UploadCommand()),
     ("EasyPDM_Download", _Command(N_("Download"), N_("Download an item from EasyPDM with its components"),
                                   lambda: module("download", fresh=True).main(), "Download")),
+    ("EasyPDM_Candidate", _CandidateCommand()),
     ("EasyPDM_Folder", _Command(N_("Folder"), N_("Choose the folder for downloaded and uploaded files"), choose_folder, "Folder")),
     ("EasyPDM_Panel", _Command(N_("Document panel"), N_("Show the active document's item in EasyPDM"), toggle_panel, "Panel")),
     ("EasyPDM_Lock", _LockCommand()),
@@ -544,7 +605,7 @@ COMMANDS = [
 ]
 # Where the menus put separators: before these commands.
 _GROUP_STARTS = {"EasyPDM_Panel", "EasyPDM_Account"}
-_TOOLBAR = ["EasyPDM_Upload", "EasyPDM_Download", "EasyPDM_Folder", "EasyPDM_Panel", "EasyPDM_Lock", "EasyPDM_Report", "EasyPDM_Account"]
+_TOOLBAR = ["EasyPDM_Upload", "EasyPDM_Download", "EasyPDM_Candidate", "EasyPDM_Folder", "EasyPDM_Panel", "EasyPDM_Lock", "EasyPDM_Report", "EasyPDM_Account"]
 
 
 ICON = _icon("EasyPDM")
@@ -657,6 +718,9 @@ def _sync_menu(*_):
         action = menu.addAction(QtGui.QIcon(res["Pixmap"]), res["MenuText"])
         action.setToolTip(res["ToolTip"])
         action.setObjectName(name)  # found again by _show_command
+        if "Checkable" in res:
+            action.setCheckable(True)
+            action.setChecked(res["Checkable"])
         action.triggered.connect(lambda checked=False, n=name: Gui.runCommand(n))
     _insert_menu(bar, menu)
     _decorate_menus(bar)
