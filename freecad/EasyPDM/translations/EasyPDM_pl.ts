@@ -640,6 +640,33 @@ Element w PDM ma teraz nową rewizję, lecz wciąż plik poprzedniej wersji — 
         <translation>Nie można wysłać — element #{number} ma status "Sprawdzany". Poczekaj, aż recenzja się zakończy (element wróci do statusu "W pracy"), albo zmień status ręcznie w aplikacji webowej.</translation>
     </message>
     <message>
+        <source>This document has a drawing page and links to {count} other files. Is it a drawing of them?
+
+"No" sends it as an assembly.</source>
+        <comment>drawing_or_assembly</comment>
+        <translation>Ten dokument ma stronę rysunku i odwołuje się do {count} innych plików. Czy to ich rysunek?
+
+„Nie” wyśle go jako złożenie.</translation>
+    </message>
+    <message>
+        <source>The drawing was sent. These files it shows are not in EasyPDM yet, so they are not linked to it:
+
+{files}
+
+Upload them, then upload the drawing again.</source>
+        <comment>drawing_shows_unknown</comment>
+        <translation>Rysunek został wysłany. Tych plików, które pokazuje, nie ma jeszcze w EasyPDM, więc nie są z nim powiązane:
+
+{files}
+
+Wyślij je, a potem jeszcze raz rysunek.</translation>
+    </message>
+    <message>
+        <source>The drawing was sent, but what it shows could not be recorded: {error}</source>
+        <comment>drawing_links_failed</comment>
+        <translation>Rysunek został wysłany, ale nie udało się zapisać, co pokazuje: {error}</translation>
+    </message>
+    <message>
         <source>{file} is not in EasyPDM yet. A candidate needs an item that is there: switch Candidate off and upload it first.</source>
         <comment>candidate_not_in_pdm</comment>
         <translation>{file} nie ma jeszcze w EasyPDM. Kandydat potrzebuje istniejącego elementu: wyłącz opcję Kandydat i najpierw wyślij ten plik.</translation>

@@ -35,6 +35,12 @@ it means the command:
 - Both also keep the **EasyPDM drawing sheet** on a document's TechDraw page filled in from
   EasyPDM (section at the very end).
 
+A document that has a TechDraw page, links to other files and no model of its own is a **drawing**
+(`_is_drawing_document`), when `/api/config` says `drawingItems` (EasyPDM 27.1.2). The browser then asks
+one thing, a new drawing item or an existing item, and the file goes up with the role `drawing`. Where it
+went is kept in the document's `Meta`, so later uploads ask nothing. With two or more loose links the file
+could as well be an assembly, and FreeCAD asks once.
+
 Both share the same login and API address (the same FreeCAD preferences) — logging in
 with one is enough for the other.
 

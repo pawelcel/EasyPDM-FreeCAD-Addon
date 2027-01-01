@@ -1720,7 +1720,7 @@ def _upload_pdf_attachment(doc, item_id):
     except Exception:
         pass
 
-def push_to_existing_item(doc, item_id, confirm_new_revision, target_folder=None, export_step=True, export_pdf=False):
+def push_to_existing_item(doc, item_id, confirm_new_revision, target_folder=None, export_step=True, export_pdf=False, send=None):
     """Dogrywa bieżący dokument jako aktualny plik JUŻ ISTNIEJĄCEJ Części/Złożenia
     (np. nowa wersja po zmianach) — bez tworzenia nowego rekordu w PDM.
 
@@ -1731,7 +1731,9 @@ def push_to_existing_item(doc, item_id, confirm_new_revision, target_folder=None
     zapisywane. W przeciwnym razie zwraca (możliwie pusty) tekst komentarza do rewizji.
     Status zmienia się na "w pracy" (PATCH /items/{id}/status — ten sam mechanizm co
     w aplikacji webowej, podnosi numer rewizji i opcjonalnie zapisuje komentarz), a dopiero
-    potem plik trafia do PDM pod nazwą nowej rewizji."""
+    potem plik trafia do PDM pod nazwą nowej rewizji.
+
+    `send(item, revision)` replaces the sending itself (a drawing goes another way than a model)."""
     if not doc.FileName:
         raise RuntimeError("Dokument nie jest zapisany na dysku.")
     doc.recompute()
@@ -1775,6 +1777,8 @@ def push_to_existing_item(doc, item_id, confirm_new_revision, target_folder=None
         status_changed = False
 
     try:
+        if send is not None:
+            return send(item, revision)
         return _rename_and_upload(
             doc, item_id, record_name_text(item), item["fileName"], revision, target_folder, export_step, export_pdf,
             revision_in_name=item.get("revisionInFileName") is not False,
@@ -2746,9 +2750,183 @@ def _save_open_documents():
         lines = "\n".join(f"- {os.path.basename(path)}: {err}" for path, err in failed.items())
         QtWidgets.QMessageBox.warning(None, t("pdm_title"), t("final_save_failed", lines=lines))
 
+# ============================================================
+# A drawing in a document of its own: a TechDraw page that shows models from other files, or none of
+# them (a diagram). It is not a part or an assembly, so it becomes a drawing item in EasyPDM or goes to
+# the part or assembly it belongs to. A page beside a model of its own stays what it was: a part with a
+# drawing.
+# ============================================================
+# In doc.Meta: the item the drawing was sent to and the file name it got. The next upload goes there
+# without a question; a copy under another name is another drawing and is asked about.
+_DRAWING_ITEM = "EasyPDM_DrawingOf"
+_DRAWING_FILE = "EasyPDM_DrawingFile"
+
+def _shown_documents(doc):
+    """The documents whose models `doc` shows: linked ones, and those a view takes straight from
+    another file (XSource)."""
+    found = {path: linked for path, (linked, _) in _iter_external_link_targets(doc).items()}
+    for view in doc.Objects:
+        for source in getattr(view, "XSource", None) or []:
+            source = source[0] if isinstance(source, tuple) else source
+            other = getattr(source, "Document", None)
+            if other is not None and other is not doc and other.FileName:
+                found.setdefault(other.FileName, other)
+    return list(found.values())
+
+def _has_own_model(doc):
+    for obj in doc.Objects:
+        if obj.TypeId.startswith("TechDraw::") or _is_component_link(obj):
+            continue
+        if obj.TypeId == "Assembly::AssemblyObject":
+            return True
+        try:
+            if obj.isDerivedFrom("App::Link") or not obj.isDerivedFrom("Part::Feature"):
+                continue
+            if obj.Shape.Solids:
+                return True
+        except Exception:
+            continue
+    return False
+
+def _is_drawing_document(doc):
+    """Whether `doc` goes to EasyPDM as a drawing. Asks only when the document cannot tell: several
+    loose links with a page are an assembly as well as a drawing of several parts. Once sent, the
+    answer is in the document, as the item it was sent to."""
+    if not any(obj.TypeId == "TechDraw::DrawPage" for obj in doc.Objects) or _has_own_model(doc):
+        return False
+    links = [obj for obj in doc.Objects if _is_component_link(obj)]
+    if any(obj.getParentGeoFeatureGroup() is not None for obj in links):
+        return False
+    try:
+        if not (api_get("/config") or {}).get("drawingItems"):
+            return False  # a server from before drawing items
+    except AuthError:
+        raise
+    except Exception:
+        return False
+    if (doc.Meta or {}).get(_DRAWING_ITEM):
+        return True
+    matched = match_existing_item_single(doc)
+    if matched is not None:
+        return matched.get("itemType") == "drawing"
+    return len(links) < 2 or _ask_yes_no(t("drawing_or_assembly", count=len(links)), default_yes=True)
+
+def _drawing_item_of(doc):
+    """The item this drawing was sent to before, or None: never sent, a copy under another name, or an
+    item that is gone."""
+    meta = doc.Meta or {}
+    if not meta.get(_DRAWING_ITEM) or meta.get(_DRAWING_FILE) != os.path.basename(doc.FileName):
+        return None
+    try:
+        return api_get(f"/items/{meta[_DRAWING_ITEM]}")
+    except AuthError:
+        raise
+    except RuntimeError as e:
+        if "404" in str(e):
+            return None
+        raise
+
+def _ask_where_drawing_goes(doc):
+    ticket = str(uuid.uuid4())
+    opened_tab = False
+    if not publish_cad_request(ticket, doc.Label, "drawing"):
+        open_in_browser(build_browser_create_url(doc.Label, ticket, item_type="drawing"))
+        opened_tab = True
+    answer = wait_for_ticket(ticket, raise_browser=opened_tab)
+    return None if answer is None else api_get(f"/items/{answer['itemId']}")
+
+def _upload_drawing_file(doc, item, revision, target_folder, first):
+    """Saves the drawing under its EasyPDM name and sends it with its PDF. Beside a part or an assembly
+    it is called "C5(Housing) drawing", so that it is not taken for the model."""
+    record = record_name_text(item)
+    if item.get("itemType") != "drawing":
+        record += " drawing"
+    label = f"{record}.{revision_label(revision)}"
+    file_name = sanitize_filename(label if item.get("revisionInFileName") is not False else record) + os.path.splitext(doc.FileName)[1]
+    doc = _ensure_fully_loaded(doc)
+    doc.Label = label
+    _label_links(doc)
+    if first:
+        _refresh_drawing_sheet(doc, item["id"])
+    else:
+        # An update asks nothing, also not for the sheet on a page that has none.
+        try:
+            refresh_sheets(doc, item["id"], drawn_by=False)
+        except Exception as e:
+            App.Console.PrintMessage("EasyPDM: could not refresh the drawing sheet: %s\n" % e)
+    doc.Meta = dict(doc.Meta or {}, **{_DRAWING_ITEM: item["id"], _DRAWING_FILE: file_name})
+    content_version = structure.stamp(doc)
+    renamed = _save_local_as_pdm_name(doc, os.path.join(target_folder or os.path.dirname(doc.FileName), file_name))
+    doc.Label = label  # Save As names the document after its file
+    api_upload_file(
+        f"/items/{item['id']}/attachments", doc.FileName, override_filename=file_name,
+        extra_fields={"role": "drawing", "contentVersion": content_version},
+    )
+    _upload_pdf_attachment(doc, item["id"])
+    return {"itemId": item["id"], "itemNumber": record, "newPath": doc.FileName, "localRenamed": renamed}
+
+def _link_shown_items(doc, item_id):
+    """Tells EasyPDM which items the drawing shows. Links are only added: one made in the browser for
+    something the document does not show stays. An item drawn in its current revision is checked with
+    it. Returns the documents EasyPDM does not know."""
+    known = {row["id"]: row for row in api_get(f"/items/{item_id}/drawing-links") or []}
+    missing = []
+    for shown in _shown_documents(doc):
+        item = match_existing_item_single(shown)
+        if item is None:
+            missing.append(os.path.basename(shown.FileName))
+            continue
+        row = known.get(item["id"])
+        if row is None:
+            api_post_json(f"/items/{item_id}/shown-items", {"itemId": item["id"]})
+        elif row.get("toCheck") and structure.local_revision(shown) == (row.get("shownRevisionLabel") or "").upper():
+            api_post_json(f"/items/{item_id}/shown-items/{item['id']}/checked", {"revision": row["shownRevision"]})
+    return missing
+
+def _send_drawing(doc, target_folder):
+    progress_start("upload", [(TOP_DOCUMENT_PROGRESS_KEY, progress_label_for(doc.FileName))])
+    progress_mark(TOP_DOCUMENT_PROGRESS_KEY, "active")
+    item = _drawing_item_of(doc)
+    first = item is None
+    if first:
+        item = _ask_where_drawing_goes(doc)
+
+    def confirm_new_revision():
+        dlg = NewRevisionDialog(_main_window())
+        return dlg.comment_text() if dlg.exec() == QtWidgets.QDialog.Accepted else None
+
+    result = None if item is None else push_to_existing_item(
+        doc, item["id"], confirm_new_revision,
+        send=lambda current, revision: _upload_drawing_file(doc, current, revision, target_folder, first),
+    )
+    if result is None:
+        progress_finish()
+        if not _RUN["cancelled"]:
+            QtWidgets.QMessageBox.information(None, t("pdm_title"), t("nothing_sent"))
+        return
+    missing = []
+    if item.get("itemType") == "drawing":
+        try:
+            missing = _link_shown_items(doc, item["id"])
+        except AuthError:
+            raise
+        except Exception as e:
+            # The drawing itself is there; its links can be made in the browser.
+            QtWidgets.QMessageBox.warning(None, t("pdm_title"), t("drawing_links_failed", error=e))
+    App.Console.PrintMessage(f"EasyPDM: drawing sent as {result['itemNumber']}, from {result['newPath']}\n")
+    progress_mark(TOP_DOCUMENT_PROGRESS_KEY, "done")
+    progress_finish()
+    if missing:
+        _show_on_top(QtWidgets.QMessageBox.Information, t("pdm_title"),
+                     t("drawing_shows_unknown", files="\n".join("- " + name for name in sorted(missing))))
+
 def _send_and_link(doc, target_folder):
     """Właściwa wysyłka: drzewo złożenia, dokument główny i relacje BOM. Wydzielone z run(),
     żeby run() mógł objąć ją try/finally z zapisem lokalnych plików na końcu."""
+    if _is_drawing_document(doc):
+        _send_drawing(doc, target_folder)
+        return
+
     # Eksport STEP/PDF nie jest już nigdzie wyborem w samym makrze -- decydują o tym dwa
     # niezależne checkboxy w przeglądarce, ZA KAŻDYM RAZEM gdy przeglądarka pośredniczy:
     # dla głównego dokumentu (Krok 2 niżej) i, od teraz, TAKŻE dla każdego automatycznie

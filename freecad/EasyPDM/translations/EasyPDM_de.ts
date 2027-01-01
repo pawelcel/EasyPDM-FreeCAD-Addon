@@ -640,6 +640,33 @@ Das Element in PDM hat jetzt eine neue Revision, aber immer noch die Datei der v
         <translation>Hochladen nicht möglich — Element #{number} hat den Status "In Prüfung". Warten Sie, bis die Prüfung abgeschlossen ist (das Element kehrt zu "In Bearbeitung" zurück), oder ändern Sie den Status manuell in der Web-Anwendung.</translation>
     </message>
     <message>
+        <source>This document has a drawing page and links to {count} other files. Is it a drawing of them?
+
+"No" sends it as an assembly.</source>
+        <comment>drawing_or_assembly</comment>
+        <translation>Dieses Dokument hat eine Zeichnungsseite und verweist auf {count} andere Dateien. Ist es eine Zeichnung davon?
+
+„Nein“ sendet es als Baugruppe.</translation>
+    </message>
+    <message>
+        <source>The drawing was sent. These files it shows are not in EasyPDM yet, so they are not linked to it:
+
+{files}
+
+Upload them, then upload the drawing again.</source>
+        <comment>drawing_shows_unknown</comment>
+        <translation>Die Zeichnung wurde gesendet. Diese gezeigten Dateien sind noch nicht in EasyPDM und daher nicht mit ihr verknüpft:
+
+{files}
+
+Senden Sie diese und danach die Zeichnung noch einmal.</translation>
+    </message>
+    <message>
+        <source>The drawing was sent, but what it shows could not be recorded: {error}</source>
+        <comment>drawing_links_failed</comment>
+        <translation>Die Zeichnung wurde gesendet, aber was sie zeigt, konnte nicht gespeichert werden: {error}</translation>
+    </message>
+    <message>
         <source>{file} is not in EasyPDM yet. A candidate needs an item that is there: switch Candidate off and upload it first.</source>
         <comment>candidate_not_in_pdm</comment>
         <translation>{file} ist noch nicht in EasyPDM. Ein Kandidat braucht ein vorhandenes Element: Schalten Sie Kandidat aus und laden Sie die Datei zuerst hoch.</translation>

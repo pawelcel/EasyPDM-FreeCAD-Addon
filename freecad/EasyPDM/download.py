@@ -129,7 +129,7 @@ def build_browser_download_url(ticket):
     zakodowanego "redirect" (bilet korelacji wyboru elementu, argument tej funkcji). Frontend
     i API dzielą jeden origin, więc "redirect" to zawsze ścieżka względna zaczynająca się od
     "/" — dokładnie to, co GET /auth/browser-login akceptuje."""
-    redirect_path = "/?" + urlencode({"ticket": ticket, "mode": "download"})
+    redirect_path = "/?" + urlencode({"ticket": ticket, "mode": "download", "itemType": "drawing"})
     login_ticket = api_post_json("/auth/browser-bridge-ticket", {})["ticket"]
     login_params = {"ticket": login_ticket, "redirect": redirect_path}
     return f"{get_base_url()}/auth/browser-login?{urlencode(login_params)}"
@@ -213,6 +213,14 @@ def _revision_attachment_pattern(item_number, name, number_label=None):
         rf"^{number}\s*(?:\({re.escape(sanitize_filename(name))}\))?\.([A-Za-z]+)\.",
         re.IGNORECASE,
     )
+
+def _find_drawing(item, attachments):
+    """The FreeCAD drawing sent for the item's current revision, or None. The list is oldest first."""
+    for a in reversed(attachments):
+        if a.get("role") == "drawing" and a["fileName"].lower().endswith(".fcstd") \
+                and a.get("revisionNumber") in (None, item.get("revisionNumber")):
+            return a
+    return None
 
 def _find_current_attachment(item, attachments):
     """Wybiera załącznik odpowiadający AKTUALNEJ rewizji elementu.
@@ -420,11 +428,13 @@ def _download_item(item, target_dir, log, downloaded=None):
     progress_mark(item["id"], "done" if result else "failed")
     return result
 
-def _download_item_inner(item, target_dir, log):
+def _download_item_inner(item, target_dir, log, drawing=False):
     """Pobiera aktualny plik CAD Części/Złożenia `item` do target_dir (patrz reguły 3 i 4
     w docstringu modułu). Zwraca ścieżkę do pliku, który finalnie jest/zostaje w folderze
     (świeżo pobrany, już tam był, albo — gdy użytkownik odmówił pobrania nowszej rewizji —
-    ta stara, którą i tak ma), albo None, jeśli nic nie udało się ustalić."""
+    ta stara, którą i tak ma), albo None, jeśli nic nie udało się ustalić.
+
+    `drawing`: the drawing sent for a part or an assembly as a file of its own, instead of the model."""
     number = item.get("itemNumber")
     name = item.get("fileName", "")
     label = f"{item.get('itemNumberLabel') or number}({name})"
@@ -435,7 +445,10 @@ def _download_item_inner(item, target_dir, log):
         log(t("log_no_attachments_list", label=label, error=e))
         return None
 
-    current = _find_current_attachment(item, attachments)
+    drawing_item = item.get("itemType") == "drawing"
+    current = _find_drawing(item, attachments) if drawing or drawing_item else _find_current_attachment(item, attachments)
+    if current is None and drawing:
+        return None
     if current is None:
         log(t("log_no_cad_files", label=label))
         return None
@@ -466,7 +479,7 @@ def _download_item_inner(item, target_dir, log):
     older = [
         (rev, path)
         for rev, path in _local_revision_files(target_dir, number, name, item.get("itemNumberLabel"))
-        if path != target_path
+        if path != target_path and not drawing
     ]
     if older and not local:
         rev_list = ", ".join(sorted({rev for rev, _ in older}))
@@ -689,8 +702,16 @@ def _run_download(top_item, target_dir, log):
     # _download_children_recursive schodzi poziom po poziomie i w tym momencie nie wie, ile
     # plików będzie. Dlatego pytamy serwer o całe poddrzewo jednym zapytaniem; deduplikacja
     # po jego stronie odpowiada tej po "seen" tutaj, więc liczby się zgadzają.
+    shown = []
+    if top_item["itemType"] == "drawing":
+        try:
+            shown = [api_get(f"/items/{row['id']}") for row in api_get(f"/items/{top_item['id']}/drawing-links") or []]
+        except Exception as e:
+            log(t("log_no_children_list", label=top_item["fileName"], error=e))
     try:
         rows = api_get(f"/items/{top_item['id']}/descendants") or []
+        for item in shown:
+            rows += [r for r in api_get(f"/items/{item['id']}/descendants") or [] if r["id"] not in {x["id"] for x in rows}]
         progress_start("download",
                        [(r["id"], r.get("recordName") or r.get("fileName", "")) for r in rows])
     except Exception:
@@ -700,6 +721,20 @@ def _run_download(top_item, target_dir, log):
     top_path = _download_item(top_item, target_dir, log, downloaded)
     if top_item["itemType"] == "assembly":
         _download_children_recursive(top_item, target_dir, log, seen, downloaded)
+    # A drawing comes with the models it shows: without them it opens with empty views.
+    for item in shown:
+        if transfer_cancelled():
+            break
+        if item["id"] in seen:
+            continue
+        seen.add(item["id"])
+        _download_item(item, target_dir, log, downloaded)
+        if item["itemType"] == "assembly":
+            _download_children_recursive(item, target_dir, log, seen, downloaded)
+    if top_item["itemType"] != "drawing" and not transfer_cancelled():
+        path = _download_item_inner(top_item, target_dir, log, drawing=True)
+        if path:
+            downloaded.append(path)
 
     progress_finish()
 
