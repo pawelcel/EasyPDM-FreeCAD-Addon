@@ -4,7 +4,11 @@ All notable changes to EasyPDM for FreeCAD are documented in this file. Until 0.
 the macros were released with EasyPDM itself; see the
 [EasyPDM changelog](https://github.com/pawelcel/EasyPDM/blob/main/CHANGELOG.md) for that history.
 
-## [Unreleased]
+## [27.1.3]
+
+**In short:** the part a drawing shows is picked beforehand when the drawing is attached to an item, and a drawing sent again is confirmed with a message.
+
+Update through the Addon Manager and restart FreeCAD. It works with EasyPDM 27.1.2; from EasyPDM 27.1.3 attaching comes first in the question about a drawing.
 
 ### Changed
 
